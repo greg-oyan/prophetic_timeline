@@ -153,6 +153,15 @@ test('opens and leaves the readable text view with the keyboard', async ({ page 
   await expect(textView).toBeInViewport();
 });
 
+test('opens text view at the top even when the timeline URL has an era fragment', async ({ page }) => {
+  await page.goto('./#era-4');
+  await page.getByRole('button', { name: 'Text View' }).click();
+
+  await expect(page).toHaveURL(/\?view=text$/);
+  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Back to Timeline' })).toBeInViewport();
+});
+
 test('direct text view preserves timeline content and is accessible and printable', async ({ page }) => {
   await page.addInitScript(() => {
     window.print = () => { document.documentElement.dataset.printInvoked = 'true'; };

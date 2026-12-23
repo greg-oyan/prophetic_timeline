@@ -88,6 +88,7 @@ function navigateToView(view) {
   const url = new URL(window.location.href);
   if (view) url.searchParams.set('view', view);
   else url.searchParams.delete('view');
+  url.hash = '';
   window.location.assign(url);
 }
 
