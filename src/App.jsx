@@ -5,6 +5,7 @@ import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import EraSection from './components/EraSection';
 import Closing from './components/Closing';
+import TextView from './components/TextView';
 
 import './styles/base.css';
 import './styles/navigation.css';
@@ -12,8 +13,9 @@ import './styles/hero.css';
 import './styles/era.css';
 import './styles/events.css';
 import './styles/closing.css';
+import './styles/text-view.css';
 
-export default function App() {
+function Timeline({ onTextView }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [currentEra, setCurrentEra] = useState(eras[0].name);
   const [navVisible, setNavVisible] = useState(false);
@@ -65,28 +67,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [handleScroll, handleParallax]);
 
-  // Keyboard navigation
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const cards = Array.from(document.querySelectorAll('.event-card'));
-      if (!cards.length) return;
-
-      const focused = document.activeElement;
-      let idx = cards.indexOf(focused);
-      if (e.key === 'ArrowDown') {
-        idx = idx < 0 ? 0 : Math.min(idx + 1, cards.length - 1);
-      } else {
-        idx = idx < 0 ? 0 : Math.max(idx - 1, 0);
-      }
-      cards[idx].focus();
-      cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-      e.preventDefault();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   return (
     <>
       <ProgressBar progress={scrollProgress} color={accentColor} />
@@ -95,11 +75,25 @@ export default function App() {
         visible={navVisible}
         accentColor={accentColor}
       />
-      <Hero />
+      <Hero onTextView={onTextView} />
       {eras.map((era) => (
         <EraSection key={era.id} era={era} />
       ))}
       <Closing />
     </>
   );
+}
+
+function navigateToView(view) {
+  const url = new URL(window.location.href);
+  if (view) url.searchParams.set('view', view);
+  else url.searchParams.delete('view');
+  window.location.assign(url);
+}
+
+export default function App() {
+  const view = new URLSearchParams(window.location.search).get('view');
+  return view === 'text'
+    ? <TextView onBack={() => navigateToView()} />
+    : <Timeline onTextView={() => navigateToView('text')} />;
 }
