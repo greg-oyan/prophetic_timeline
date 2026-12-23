@@ -1,5 +1,7 @@
 # The Prophetic Timeline
 
+Created by [Greg Oyan](https://greg-oyan.github.io/) · [Citation](CITATION.cff)
+
 **An immersive visual journey through Biblical prophetic history — 42 events from Creation to the New Creation.**
 
 An interactive, cinematic timeline tracing the prophetic arc of Scripture: from Genesis through the Exile, the fall of the Temple in 70 AD, and forward to the Second Coming. Each event carries scripture references and its prophetic connections to other events, so the timeline reads as a web of fulfillment rather than a list of dates.
