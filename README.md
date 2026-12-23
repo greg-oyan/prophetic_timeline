@@ -22,6 +22,41 @@ npm run dev      # local development
 npm run build    # production build to ./dist
 ```
 
+## Who it's for
+
+Readers and students who want to explore biblical history and prophecy through an interactive timeline with scripture references.
+
+## Screenshot
+
+![Desktop view of The Prophetic Timeline landing page](docs/screenshot.png)
+
+## Testing
+
+Use Node.js 20.19 or newer. The dev server opens at `http://localhost:5173/prophetic_timeline/`.
+
+```bash
+npm ci
+npm run lint
+npm run test:unit
+npm run build
+npx playwright install chromium
+npm test
+```
+
+Playwright tests the production build on desktop and mobile, including scrolling, keyboard navigation, and axe accessibility checks.
+
+## Deployment
+
+In this repository, Greg must choose **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow builds and tests the site before publishing `dist` on pushes to `main` or manual runs. Pull requests run checks without deploying.
+
+## Limits
+
+The timeline presents selected events and scripture references, not a complete chronology. It needs JavaScript to display the interactive timeline and does not cache the site for offline use. The site has no accounts and does not store user data.
+
+## Branches & credits
+
+Thanks to [Matt (`mattrfrisbee`)](https://github.com/mattrfrisbee) for his work on alternate timeline views. The [`mattbranch`](https://github.com/greg-oyan/prophetic_timeline/tree/mattbranch) stage view and [`3d-timeline`](https://github.com/greg-oyan/prophetic_timeline/tree/3d-timeline) perspective view are separate alternatives; this work stays on `main`'s code.
+
 ## Related work
 
 Part of a broader set of interactive scripture projects, alongside [the-pauline-witness](https://github.com/greg-oyan/the-pauline-witness) — a reconstruction of Paul's teaching from the strongest textual evidence.
