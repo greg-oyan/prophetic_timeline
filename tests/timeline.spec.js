@@ -14,6 +14,17 @@ const eraNames = [
   'The Second Coming',
 ];
 
+test('presents the events in timeline order from Creation to New Creation', async ({ page }) => {
+  await page.goto('./');
+  const cards = page.locator('.event-card');
+  await expect(cards.locator('h3')).toHaveText(eras.flatMap(({ events }) => events.map(({ title }) => title)));
+  for (const card of [cards.first(), cards.last()]) {
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeInViewport();
+    await expect(card).toHaveClass(/\brevealed\b/);
+  }
+});
+
 test('scrolls the timeline and jumps to an era', async ({ page }) => {
   const errors = [];
   page.on('console', (message) => {

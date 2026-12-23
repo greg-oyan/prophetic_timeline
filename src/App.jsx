@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { eras } from './data/timeline';
 import ProgressBar from './components/ProgressBar';
 import Navigation from './components/Navigation';
@@ -14,6 +15,10 @@ import './styles/era.css';
 import './styles/events.css';
 import './styles/closing.css';
 import './styles/text-view.css';
+import './styles/study-views.css';
+
+const WebView = lazy(() => import('./components/WebView'));
+const PassageView = lazy(() => import('./components/PassageView'));
 
 function Timeline({ onTextView }) {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -80,6 +85,13 @@ function Timeline({ onTextView }) {
         <EraSection key={era.id} era={era} />
       ))}
       <Closing />
+      {createPortal(
+        <aside className="study-nav" aria-label="Study views">
+          <a href="?view=web">Web View</a>
+          <a href="?view=passage">Passage View</a>
+        </aside>,
+        document.getElementById('timeline-study-nav'),
+      )}
     </>
   );
 }
@@ -93,7 +105,16 @@ function navigateToView(view) {
 }
 
 export default function App() {
-  const view = new URLSearchParams(window.location.search).get('view');
+  const search = window.location.search;
+  const view = new URLSearchParams(search).get('view');
+  if (view === 'web' || view === 'passage') {
+    const View = view === 'web' ? WebView : PassageView;
+    return (
+      <Suspense fallback={<main className="study-page"><p role="status">Loading study view…</p></main>}>
+        <View search={search} />
+      </Suspense>
+    );
+  }
   return view === 'text'
     ? <TextView onBack={() => navigateToView()} />
     : <Timeline onTextView={() => navigateToView('text')} />;

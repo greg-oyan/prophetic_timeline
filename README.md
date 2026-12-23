@@ -45,6 +45,14 @@ npm test
 
 Playwright tests the production build on desktop and mobile, including scrolling, keyboard navigation, and axe accessibility checks.
 
+## Study views
+
+Open **Web View** or **Passage View** below the timeline. The Connections Web shows how passages might relate by quotation, allusion, pattern, or traditional reading. Highlight one of the four threads to explore it without hiding the others.
+
+By default, only approved connections are shown. Reviewers can explicitly opt in with `?view=web&preview=proposed`. Proposals are pending Greg’s approval, not established interpretations. This preview parameter is a visibility toggle, not access control; the draft data is part of the static site.
+
+Passage View reads from a committed [public-domain World English Bible Classic extract](src/data/scripture/LICENSES.md), with no live Bible API or key.
+
 ## Deployment
 
 In this repository, Greg must choose **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow builds and tests the site before publishing `dist` on pushes to `main` or manual runs. Pull requests run checks without deploying.
