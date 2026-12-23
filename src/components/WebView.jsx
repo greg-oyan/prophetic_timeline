@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { getVisibleConnections, threads } from '../data/connections';
 import { eras } from '../data/timeline';
 import { ConnectionLabels, StudyPage, studyEvents, studyHref } from './StudyViews';
@@ -6,14 +6,74 @@ import { ConnectionLabels, StudyPage, studyEvents, studyHref } from './StudyView
 const eventIds = [...studyEvents.keys()];
 const graphX = new Map(eventIds.map((id, index) => [id, 25 + index * 770 / (eventIds.length - 1)]));
 
+function distanceToArc(path, x, y) {
+  const matrix = path.getScreenCTM();
+  const length = path.getTotalLength();
+  const segments = Math.max(1, Math.ceil(length * Math.hypot(matrix.a, matrix.b) * 2));
+  let start = path.getPointAtLength(0).matrixTransform(matrix);
+  let nearest = Infinity;
+
+  for (let i = 1; i <= segments; i++) {
+    const end = path.getPointAtLength(length * i / segments).matrixTransform(matrix);
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const projection = ((x - start.x) * dx + (y - start.y) * dy) / (dx * dx + dy * dy);
+    const fraction = Math.max(0, Math.min(1, projection));
+    nearest = Math.min(nearest, Math.hypot(x - start.x - fraction * dx, y - start.y - fraction * dy));
+    start = end;
+  }
+
+  return nearest;
+}
+
+function followNearestArc(event, pointer) {
+  if (!event.target.matches('.study-arc-hitbox') || !event.detail ||
+      event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+  const { clientX, clientY } = pointer ?? event;
+  const hitboxes = document.elementsFromPoint(clientX, clientY)
+    .filter((element) => element.matches('.study-arc-hitbox') && event.currentTarget.contains(element));
+  if (hitboxes.length < 2) return;
+
+  let nearest = event.target;
+  let distance = distanceToArc(nearest, clientX, clientY);
+  for (const hitbox of hitboxes) {
+    const candidate = distanceToArc(hitbox, clientX, clientY);
+    if (candidate < distance) {
+      nearest = hitbox;
+      distance = candidate;
+    }
+  }
+
+  if (nearest !== event.target) {
+    event.preventDefault();
+    window.location.assign(nearest.closest('a').getAttribute('href'));
+  }
+}
+
 function ConnectionGraph({ connections, matches, search }) {
+  const pointer = useRef(null);
   const connectedIds = new Set(connections.flatMap(({ sourceEventId, targetEventId }) => [sourceEventId, targetEventId]));
   const highlightedIds = new Set(connections.filter(matches).flatMap(({ sourceEventId, targetEventId }) => [sourceEventId, targetEventId]));
+
+  function trackPointer({ clientX, clientY }) {
+    pointer.current = { clientX, clientY };
+  }
+
+  function activateArc(event) {
+    followNearestArc(event, pointer.current);
+    pointer.current = null;
+  }
 
   return (
     <figure className="study-graph">
       <figcaption>Earlier events are on the left. Each arc opens a passage pair.</figcaption>
-      <svg viewBox="0 0 820 167" aria-label="Interactive map of timeline connections">
+      <svg
+        viewBox="0 0 820 167"
+        aria-label="Interactive map of timeline connections"
+        onPointerUp={trackPointer}
+        onClick={activateArc}
+      >
         <line className="study-graph-axis" x1="25" x2="795" y1="133" y2="133" />
         {[...connections].sort((a, b) => Number(matches(a)) - Number(matches(b))).map((connection) => {
           const { id, sourceEventId, targetEventId, sourcePassage, laterPassage } = connection;

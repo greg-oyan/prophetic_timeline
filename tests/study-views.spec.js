@@ -53,6 +53,25 @@ test('keeps every passage pair and arc on screen while fading other threads', as
   await expect(page.getByRole('status')).toHaveText(`Showing all ${connections.length} connections`);
 });
 
+test('tapping the Passover meal arc opens its pair, not the overlapping arc', async ({ page }, { project }) => {
+  test.skip(!project.use.hasTouch, 'Mobile touch regression');
+  await page.goto('./?view=web&preview=proposed');
+  for (const filter of ['All', 'Covenant']) {
+    await page.getByRole('button', { name: filter, exact: true }).click();
+    const arc = page.locator('svg').getByRole('link', { name: 'Exodus 12:13-14 to Luke 22:14-20' });
+    await arc.locator('.study-arc-line').scrollIntoViewIfNeeded();
+    const { x, y } = await arc.locator('.study-arc-line').evaluate((path) => {
+      const point = path.getPointAtLength(path.getTotalLength() / 2).matrixTransform(path.getScreenCTM());
+      return { x: point.x, y: point.y };
+    });
+    await page.touchscreen.tap(x, y);
+    await expect(page).toHaveURL((url) => (
+      url.searchParams.get('view') === 'passage' && url.searchParams.get('connection') === 'passover-table'
+    ));
+    await page.getByRole('link', { name: 'Web View' }).click();
+  }
+});
+
 test('opens a graph link by keyboard and shows both extracted passages', async ({ page }) => {
   await page.goto('./?view=web&preview=proposed');
   const arc = page.locator('svg').getByRole('link', { name: `${first.sourcePassage} to ${first.laterPassage}` });
