@@ -1,3 +1,7 @@
+import { getVisibleStudyEntries } from './studyVisibility.js';
+
+export { isProposedVisible } from './studyVisibility.js';
+
 export const threads = ['covenant', 'temple', 'exile', 'kingship'];
 
 export const linkTypes = ['quotation', 'allusion', 'pattern', 'traditional reading'];
@@ -180,11 +184,6 @@ export const connections = [
   },
 ];
 
-export function isProposedVisible(search = globalThis.location?.search) {
-  return new URLSearchParams(search).get('preview') === 'proposed';
-}
-
 export function getVisibleConnections(search) {
-  const preview = isProposedVisible(search);
-  return connections.filter(({ status }) => status === 'approved' || (preview && status === 'proposed'));
+  return getVisibleStudyEntries(connections, search);
 }

@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { eras } from '../src/data/timeline.js';
 import { connections, getVisibleConnections, isProposedVisible, linkTypes, threads } from '../src/data/connections.js';
+import { dateRanges } from '../src/data/dateRanges.js';
+import { getGuidedMinutes, guidedPath } from '../src/data/guidedPath.js';
+import { getVisibleStudyEntries } from '../src/data/studyVisibility.js';
 import passages from '../src/data/scripture/passages.json' with { type: 'json' };
+import { traditions } from '../src/data/traditions.js';
 
 test('timeline data preserves the era anchors in order', () => {
   assert.deepEqual(eras.map(({ id }) => id), [
@@ -70,4 +74,61 @@ test('approved and proposed connections coexist without exposing the proposal by
   t.after(() => connections.splice(length));
   assert.deepEqual(getVisibleConnections('').filter((entry) => entry === approved || entry === proposed), [approved]);
   assert.deepEqual(getVisibleConnections('?preview=proposed').slice(-2), [approved, proposed]);
+});
+
+test('traditions drafts compare distinct, explicitly cited readings on five passages', () => {
+  const connectionIds = new Set(connections.map(({ id }) => id));
+  assert.equal(traditions.length, 5);
+  assert.equal(new Set(traditions.map(({ passage }) => passage)).size, traditions.length);
+  assert.equal(new Set(traditions.map(({ id }) => id)).size, traditions.length);
+  for (const { christian, jewish, question } of traditions) {
+    assert.ok(question.trim());
+    assert.ok(christian.length >= 2);
+    assert.ok(jewish.length >= 1);
+    for (const { label, summary, citation, url, connectionId } of [...christian, ...jewish]) {
+      assert.ok(label.trim() && summary.trim() && citation.trim());
+      if (url) assert.equal(new URL(url).protocol, 'https:');
+      if (connectionId) assert.ok(connectionIds.has(connectionId));
+    }
+  }
+});
+
+test('each disputed date has an explanation, evidence, and event IDs from the named era', () => {
+  assert.equal(dateRanges.length, 8);
+  assert.equal(new Set(dateRanges.map(({ id }) => id)).size, dateRanges.length);
+  for (const { eraId, eventIds, range, explanation, sources } of dateRanges) {
+    const era = eras.find(({ id }) => id === eraId);
+    assert.ok(era);
+    assert.ok(eventIds.length && eventIds.every((eventId) => era.events.some(({ id }) => id === eventId)));
+    assert.ok(range.trim() && explanation.trim());
+    assert.ok(sources.length && sources.every(({ citation }) => citation.trim()));
+  }
+});
+
+test('the guided path has five stops totaling 20 minutes with questions and matching connection events', () => {
+  assert.equal(guidedPath.stops.length, 5);
+  assert.equal(getGuidedMinutes(guidedPath), 20);
+  assert.equal(new Set(guidedPath.stops.map(({ connectionId }) => connectionId)).size, guidedPath.stops.length);
+  for (const { title, minutes, questions, connectionId, eventIds } of guidedPath.stops) {
+    assert.ok(title.trim() && Number.isInteger(minutes) && minutes > 0);
+    assert.ok(questions.length >= 2 && questions.length <= 3);
+    assert.ok(questions.every((question) => question.endsWith('?')));
+    const connection = connections.find(({ id }) => id === connectionId);
+    assert.ok(connection);
+    assert.deepEqual(eventIds, [connection.sourceEventId, connection.targetEventId]);
+  }
+});
+
+test('only approved study material is visible without explicit proposed preview', () => {
+  for (const entries of [traditions, dateRanges, [guidedPath]]) {
+    assert.ok(entries.every(({ status }) => ['proposed', 'approved'].includes(status)));
+    const approved = entries.filter(({ status }) => status === 'approved');
+    assert.deepEqual(getVisibleStudyEntries(entries, ''), approved);
+    assert.deepEqual(getVisibleStudyEntries(entries, '?preview=true'), approved);
+    assert.deepEqual(getVisibleStudyEntries(entries, '?preview=proposed'), entries);
+  }
+  const approved = { status: 'approved' };
+  const proposed = { status: 'proposed' };
+  assert.deepEqual(getVisibleStudyEntries([approved, proposed], ''), [approved]);
+  assert.deepEqual(getVisibleStudyEntries([approved, proposed], '?preview=proposed'), [approved, proposed]);
 });
