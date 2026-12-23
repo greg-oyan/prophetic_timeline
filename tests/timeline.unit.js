@@ -34,7 +34,7 @@ test('candidate connections use unique IDs, existing events and valid study meta
     assert.ok(linkTypes.includes(connection.linkType));
     assert.ok(connection.threads.length && connection.threads.every((thread) => threads.includes(thread)));
     assert.ok(connection.note.trim());
-    assert.equal(connection.status, 'proposed');
+    assert.ok(['proposed', 'approved'].includes(connection.status), `Invalid status for ${connection.id}`);
   }
 });
 
@@ -52,11 +52,22 @@ test('the licensed scripture extract contains exactly the passages referenced by
   }
 });
 
-test('proposals only appear after explicitly opting into the proposed preview', () => {
+test('only approved connections appear unless the proposed preview is enabled', () => {
+  const approved = connections.filter(({ status }) => status === 'approved');
   for (const search of ['', '?preview', '?preview=true', '?preview=Proposed', '?other=proposed']) {
     assert.equal(isProposedVisible(search), false);
-    assert.deepEqual(getVisibleConnections(search), []);
+    assert.deepEqual(getVisibleConnections(search), approved);
   }
   assert.equal(isProposedVisible('?view=web&preview=proposed'), true);
   assert.deepEqual(getVisibleConnections('?preview=proposed'), connections);
+});
+
+test('approved and proposed connections coexist without exposing the proposal by default', (t) => {
+  const approved = { id: 'approved-test-connection', status: 'approved' };
+  const proposed = { id: 'proposed-test-connection', status: 'proposed' };
+  const length = connections.length;
+  connections.push(approved, proposed);
+  t.after(() => connections.splice(length));
+  assert.deepEqual(getVisibleConnections('').filter((entry) => entry === approved || entry === proposed), [approved]);
+  assert.deepEqual(getVisibleConnections('?preview=proposed').slice(-2), [approved, proposed]);
 });

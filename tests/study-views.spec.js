@@ -4,19 +4,30 @@ import { connections, threads } from '../src/data/connections.js';
 import passages from '../src/data/scripture/passages.json' with { type: 'json' };
 
 const first = connections[0];
+const approved = connections.filter(({ status }) => status === 'approved');
+const firstProposed = connections.find(({ status }) => status === 'proposed');
 
 test('opens the web from the timeline and keeps proposed connections hidden by default', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('complementary', { name: 'Study views' }).getByRole('link', { name: 'Web View' }).click();
   await expect(page).toHaveURL(/\?view=web$/);
-  await expect(page.getByRole('heading', { name: 'No approved connections yet' })).toBeVisible();
-  await expect(page.locator('.study-card, .study-arc')).toHaveCount(0);
+  const cards = page.locator('.study-card');
+  const arcs = page.locator('.study-arc');
+  await expect(cards).toHaveCount(approved.length);
+  await expect(arcs).toHaveCount(approved.length);
+  if (!approved.length) {
+    await expect(page.getByRole('heading', { name: 'No approved connections yet' })).toBeVisible();
+    await page.getByRole('link', { name: 'Preview proposed connections' }).click();
+  } else {
+    await expect(cards.getByText('Approved', { exact: true })).toHaveCount(approved.length);
+    await page.goto('./?view=web&preview=proposed');
+  }
 
-  await page.getByRole('link', { name: 'Preview proposed connections' }).click();
   await expect(page).toHaveURL(/\?view=web&preview=proposed$/);
-  await expect(page.locator('.study-card')).toHaveCount(connections.length);
+  await expect(cards).toHaveCount(connections.length);
   await page.getByRole('link', { name: 'Exit preview' }).click();
-  await expect(page.getByRole('heading', { name: 'No approved connections yet' })).toBeVisible();
+  await expect(page).toHaveURL(/\?view=web$/);
+  await expect(cards).toHaveCount(approved.length);
 });
 
 test('keeps every passage pair and arc on screen while fading other threads', async ({ page }) => {
@@ -72,7 +83,7 @@ test('opens a graph link by keyboard and shows both extracted passages', async (
   } else {
     expect(later.y).toBeGreaterThan(source.y + source.height);
   }
-  await expect(page.getByText('Proposed — pending approval', { exact: true })).toBeVisible();
+  await expect(page.getByText(first.status === 'approved' ? 'Approved' : 'Proposed — pending approval', { exact: true })).toBeVisible();
   await expect(page.getByText(first.note, { exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Next pair' }).click();
@@ -89,7 +100,7 @@ test('handles unselected, unknown, and hidden passage pairs without showing prop
   for (const [query, heading] of [
     ['', 'No passage pair selected'],
     ['&connection=does-not-exist&preview=proposed', 'Connection not found'],
-    [`&connection=${first.id}`, 'Connection not found'],
+    ...(firstProposed ? [[`&connection=${firstProposed.id}`, 'Connection not found']] : []),
   ]) {
     await page.goto(`./?view=passage${query}`);
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
