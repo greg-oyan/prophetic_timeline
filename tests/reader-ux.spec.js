@@ -72,6 +72,34 @@ test('scrubs all 42 events, zooms the active era, and leaves browser scrolling i
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before);
 });
 
+test('committing a minimap jump moves focus to the event instead of returning to the hero', async ({ page }) => {
+  await page.goto('./');
+  const overview = page.getByRole('button', { name: 'Explore overview' });
+  const dialog = page.getByRole('dialog', { name: 'Timeline overview' });
+  const track = dialog.getByRole('slider', { name: 'Scrub timeline events' });
+  const lastEvent = eras.at(-1).events.at(-1);
+
+  await overview.focus();
+  await page.keyboard.press('Enter');
+  await track.focus();
+  await page.keyboard.press('End');
+  await expect(track).toHaveAttribute('aria-valuetext', lastEvent.title);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  const card = page.locator(`#event-${lastEvent.id}`);
+  await expect(card).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(card.getByRole('button', { name: `Copy link to ${lastEvent.title}` })).toBeFocused();
+  await expect(card.getByRole('heading')).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await track.focus();
+  await page.keyboard.press('Home');
+  await dialog.getByRole('button', { name: 'Jump to selected event' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#event-1')).toBeFocused();
+});
+
 test('offers visible search across views, no-match recovery and a clipboard error fallback', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

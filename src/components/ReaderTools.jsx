@@ -8,7 +8,7 @@ const modifiers = [
   ['?', 'Open keyboard shortcuts'],
   ['↑ / ↓', 'Select a search result'],
   ['← / →', 'Move between events on the minimap'],
-  ['Enter', 'Open the selected result'],
+  ['Enter', 'Open the selected search result or minimap event'],
   ['Esc', 'Close the open panel'],
 ];
 
@@ -50,10 +50,10 @@ export function ReaderTools({ children }) {
     if (!document.querySelector('.reader-dialog[open]')) origin.current = trigger;
     setPanel(next);
   }, []);
-  const close = useCallback(() => {
+  const close = useCallback(({ restoreFocus = true } = {}) => {
     document.querySelector('.reader-dialog[open]')?.close();
     setPanel('');
-    if (origin.current?.isConnected) origin.current.focus({ preventScroll: true });
+    if (restoreFocus && origin.current?.isConnected) origin.current.focus({ preventScroll: true });
     origin.current = null;
   }, []);
 

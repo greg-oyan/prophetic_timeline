@@ -35,12 +35,17 @@ function Timeline({ onTextView }) {
     progress: 0, eraIndex: 0, activeIndex: 0, visibleEvents: [], navVisible: false,
   });
   const [linkedEvent, setLinkedEvent] = useState(currentEventId);
-  const { open, panel } = useReaderTools();
+  const { close, open, panel } = useReaderTools();
   const era = eras[eraIndex];
   const scrub = useCallback((id) => {
     setPosition((previous) => ({ ...previous, activeIndex: readingEvents.findIndex((event) => event.id === id) }));
     scrollToReadingId(`event-${id}`);
   }, []);
+
+  function jumpFromOverview(id) {
+    close({ restoreFocus: false });
+    scrollToReadingId(`event-${id}`, true);
+  }
 
   useEffect(() => {
     const sections = eras.map(({ id }) => document.getElementById(id));
@@ -116,7 +121,7 @@ function Timeline({ onTextView }) {
       </main>
       {panel === 'overview' && (
         <ReaderDialog title="Timeline overview">
-          <Minimap currentEra={era} activeIndex={activeIndex} visibleEvents={visibleEvents} onScrub={scrub} />
+          <Minimap currentEra={era} activeIndex={activeIndex} visibleEvents={visibleEvents} onScrub={scrub} onJump={jumpFromOverview} />
         </ReaderDialog>
       )}
       {createPortal(

@@ -2,16 +2,17 @@ import React, { useState } from 'react';
 import { eras } from '../data/timeline';
 import { readingEvents } from '../reading';
 
-export default function Minimap({ currentEra, activeIndex, visibleEvents, onScrub }) {
+export default function Minimap({ currentEra, activeIndex, visibleEvents, onScrub, onJump }) {
   const [zoom, setZoom] = useState(false);
   const groups = zoom ? [currentEra] : eras;
   const events = groups.flatMap((era) => era.events);
   const current = readingEvents[activeIndex];
   const selectedIndex = Math.max(0, events.findIndex(({ id }) => id === current.id));
+  const selected = events[selectedIndex];
 
   return (
     <div className="minimap">
-      <p id="minimap-hint">Drag or use the arrow keys to jump between events.</p>
+      <p id="minimap-hint">Drag or use the arrow keys to choose an event. Press Enter to jump to it.</p>
       <button className="reader-button" type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
         Zoom to current era
       </button>
@@ -30,14 +31,20 @@ export default function Minimap({ currentEra, activeIndex, visibleEvents, onScru
           type="range"
           aria-label="Scrub timeline events"
           aria-describedby="minimap-hint"
-          aria-valuetext={events[selectedIndex].title}
+          aria-valuetext={selected.title}
           min={0}
           max={events.length - 1}
           value={selectedIndex}
           onChange={(event) => onScrub(events[event.currentTarget.valueAsNumber].id)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            onJump(selected.id);
+          }}
         />
       </div>
-      <p className="minimap-caption">{zoom ? currentEra.name : 'All eras'} · {events[selectedIndex].title}</p>
+      <p className="minimap-caption">{zoom ? currentEra.name : 'All eras'} · {selected.title}</p>
+      <button className="reader-button" type="button" onClick={() => onJump(selected.id)}>Jump to selected event</button>
     </div>
   );
 }
