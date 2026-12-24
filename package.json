@@ -8,6 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "lint": "eslint .",
+    "test:unit": "node --test tests/timeline.unit.js",
+    "test": "playwright test",
     "deploy": "vite build && npx gh-pages -d dist"
   },
   "dependencies": {
@@ -15,7 +18,12 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "vite": "^6.0.0"
   }
 }

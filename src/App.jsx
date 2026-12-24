@@ -1,10 +1,13 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { eras } from './data/timeline';
 import ProgressBar from './components/ProgressBar';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import EraSection from './components/EraSection';
 import Closing from './components/Closing';
+import TextView from './components/TextView';
+import { StudyLinks } from './components/StudyViews';
 
 import './styles/base.css';
 import './styles/navigation.css';
@@ -12,8 +15,18 @@ import './styles/hero.css';
 import './styles/era.css';
 import './styles/events.css';
 import './styles/closing.css';
+import './styles/text-view.css';
+import './styles/study-views.css';
 
-export default function App() {
+const studyViews = new Map([
+  ['web', lazy(() => import('./components/WebView'))],
+  ['passage', lazy(() => import('./components/PassageView'))],
+  ['traditions', lazy(() => import('./components/TraditionsView'))],
+  ['dates', lazy(() => import('./components/DateRangesView'))],
+  ['guided', lazy(() => import('./components/GuidedPathView'))],
+]);
+
+function Timeline({ onTextView }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [currentEra, setCurrentEra] = useState(eras[0].name);
   const [navVisible, setNavVisible] = useState(false);
@@ -65,28 +78,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, [handleScroll, handleParallax]);
 
-  // Keyboard navigation
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const cards = Array.from(document.querySelectorAll('.event-card'));
-      if (!cards.length) return;
-
-      const focused = document.activeElement;
-      let idx = cards.indexOf(focused);
-      if (e.key === 'ArrowDown') {
-        idx = idx < 0 ? 0 : Math.min(idx + 1, cards.length - 1);
-      } else {
-        idx = idx < 0 ? 0 : Math.max(idx - 1, 0);
-      }
-      cards[idx].focus();
-      cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-      e.preventDefault();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   return (
     <>
       <ProgressBar progress={scrollProgress} color={accentColor} />
@@ -95,11 +86,39 @@ export default function App() {
         visible={navVisible}
         accentColor={accentColor}
       />
-      <Hero />
+      <Hero onTextView={onTextView} />
       {eras.map((era) => (
         <EraSection key={era.id} era={era} />
       ))}
       <Closing />
+      {createPortal(
+        <StudyLinks />,
+        document.getElementById('timeline-study-nav'),
+      )}
     </>
   );
+}
+
+function navigateToView(view) {
+  const url = new URL(window.location.href);
+  if (view) url.searchParams.set('view', view);
+  else url.searchParams.delete('view');
+  url.hash = '';
+  window.location.assign(url);
+}
+
+export default function App() {
+  const search = window.location.search;
+  const view = new URLSearchParams(search).get('view');
+  const View = studyViews.get(view);
+  if (View) {
+    return (
+      <Suspense fallback={<main className="study-page"><p role="status">Loading study view…</p></main>}>
+        <View search={search} />
+      </Suspense>
+    );
+  }
+  return view === 'text'
+    ? <TextView onBack={() => navigateToView()} />
+    : <Timeline onTextView={() => navigateToView('text')} />;
 }

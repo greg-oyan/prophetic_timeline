@@ -4,10 +4,12 @@ import { eras } from '../data/timeline';
 export default function Navigation({ currentEra, visible, accentColor }) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
+  const expanded = visible && open;
 
   useEffect(() => {
     const handleClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+      if (!dropdownRef.current?.contains(e.target) && !triggerRef.current?.contains(e.target)) {
         setOpen(false);
       }
     };
@@ -15,31 +17,38 @@ export default function Navigation({ currentEra, visible, accentColor }) {
     return () => document.removeEventListener('click', handleClick);
   }, []);
 
+  function handleEscape(e) {
+    if (e.key === 'Escape' && expanded) {
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  }
+
   return (
     <>
       <nav className={`sticky-nav${visible ? ' visible' : ''}`}>
         <button
+          ref={triggerRef}
           className="current-era-btn"
           style={{ color: accentColor }}
-          aria-expanded={open}
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(!open);
-          }}
+          aria-controls="era-links"
+          aria-expanded={expanded}
+          onClick={() => setOpen(!expanded)}
+          onKeyDown={handleEscape}
         >
           {currentEra}
         </button>
       </nav>
       <div
+        id="era-links"
         ref={dropdownRef}
-        className={`era-dropdown${open ? ' open' : ''}`}
-        role="menu"
+        className={`era-dropdown${expanded ? ' open' : ''}`}
+        onKeyDown={handleEscape}
       >
         {eras.map((era) => (
           <a
             key={era.id}
             href={`#${era.id}`}
-            role="menuitem"
             onClick={() => setOpen(false)}
           >
             {era.name} <span className="era-date">{era.dateRange}</span>
