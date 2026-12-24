@@ -39,3 +39,24 @@ test('jumps to an era by keyboard and reloads a Text View event bookmark', async
   await page.reload();
   await expect(page.getByRole('heading', { name: event.title, exact: true })).toBeInViewport();
 });
+
+test('an explicit era anchor takes precedence over the event query bookmark', async ({ page }) => {
+  const event = eras.at(-1).events.at(-1);
+  const era = eras[1];
+
+  await page.goto(`./?event=${event.id}`);
+  const card = page.locator(`#event-${event.id}`);
+  await expect(card).toHaveAttribute('data-linked', 'true');
+  await expect(card.getByRole('heading')).toBeInViewport();
+
+  await page.locator('.current-era-btn').click();
+  await page.locator(`.era-dropdown a[href="#${era.id}"]`).click();
+  await expect(page).toHaveURL(new RegExp(`#${era.id}$`));
+  const heading = page.getByRole('heading', { name: era.name, exact: true });
+  await expect(heading).toBeInViewport();
+  await expect(card).toHaveAttribute('data-linked', 'false');
+
+  await page.reload();
+  await expect(heading).toBeInViewport();
+  await expect(card).toHaveAttribute('data-linked', 'false');
+});

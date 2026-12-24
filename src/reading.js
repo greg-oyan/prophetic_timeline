@@ -24,7 +24,7 @@ export function readingUrl(view, eventId) {
 
 export function currentEventId() {
   const { hash, search } = window.location;
-  const id = /^#event-(\d+)$/.exec(hash)?.[1] ?? new URLSearchParams(search).get('event');
+  const id = hash ? /^#event-(\d+)$/.exec(hash)?.[1] : new URLSearchParams(search).get('event');
   return eventsById.has(Number(id)) ? Number(id) : null;
 }
 
