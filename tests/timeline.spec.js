@@ -79,6 +79,7 @@ async function expectNoSeriousViolations(page) {
 test('has no serious or critical accessibility violations', async ({ page }) => {
   await page.goto('./');
   await expectNoSeriousViolations(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.locator('#era-1 .event-card').first().scrollIntoViewIfNeeded();
   await page.getByRole('navigation').getByRole('button').click();
   await expectNoSeriousViolations(page);
