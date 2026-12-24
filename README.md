@@ -53,6 +53,8 @@ By default, only approved connections are shown. Reviewers can explicitly opt in
 
 Passage View reads from a committed [public-domain World English Bible Classic extract](src/data/scripture/LICENSES.md), with no live Bible API or key.
 
+Three more study views are available below the timeline. **Traditions** compares cited readings (`?view=traditions&preview=proposed`), **Date Ranges** explains historical uncertainties without changing the timeline dates (`?view=dates&preview=proposed`), and **Guided Path** offers five discussion stops in 20 minutes (`?view=guided&preview=proposed`). All three are pending Greg’s approval and are hidden without the explicit preview.
+
 ## Deployment
 
 In this repository, Greg must choose **Settings → Pages → Build and deployment → Source → GitHub Actions**. The workflow builds and tests the site before publishing `dist` on pushes to `main` or manual runs. Pull requests run checks without deploying.

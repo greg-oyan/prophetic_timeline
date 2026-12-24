@@ -7,6 +7,7 @@ import Hero from './components/Hero';
 import EraSection from './components/EraSection';
 import Closing from './components/Closing';
 import TextView from './components/TextView';
+import { StudyLinks } from './components/StudyViews';
 
 import './styles/base.css';
 import './styles/navigation.css';
@@ -17,8 +18,13 @@ import './styles/closing.css';
 import './styles/text-view.css';
 import './styles/study-views.css';
 
-const WebView = lazy(() => import('./components/WebView'));
-const PassageView = lazy(() => import('./components/PassageView'));
+const studyViews = new Map([
+  ['web', lazy(() => import('./components/WebView'))],
+  ['passage', lazy(() => import('./components/PassageView'))],
+  ['traditions', lazy(() => import('./components/TraditionsView'))],
+  ['dates', lazy(() => import('./components/DateRangesView'))],
+  ['guided', lazy(() => import('./components/GuidedPathView'))],
+]);
 
 function Timeline({ onTextView }) {
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -86,10 +92,7 @@ function Timeline({ onTextView }) {
       ))}
       <Closing />
       {createPortal(
-        <aside className="study-nav" aria-label="Study views">
-          <a href="?view=web">Web View</a>
-          <a href="?view=passage">Passage View</a>
-        </aside>,
+        <StudyLinks />,
         document.getElementById('timeline-study-nav'),
       )}
     </>
@@ -107,8 +110,8 @@ function navigateToView(view) {
 export default function App() {
   const search = window.location.search;
   const view = new URLSearchParams(search).get('view');
-  if (view === 'web' || view === 'passage') {
-    const View = view === 'web' ? WebView : PassageView;
+  const View = studyViews.get(view);
+  if (View) {
     return (
       <Suspense fallback={<main className="study-page"><p role="status">Loading study view…</p></main>}>
         <View search={search} />

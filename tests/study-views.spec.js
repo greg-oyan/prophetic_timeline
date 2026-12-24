@@ -1,11 +1,25 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { connections, threads } from '../src/data/connections.js';
+import { dateRanges } from '../src/data/dateRanges.js';
+import { guidedPath } from '../src/data/guidedPath.js';
 import passages from '../src/data/scripture/passages.json' with { type: 'json' };
+import { traditions } from '../src/data/traditions.js';
 
 const first = connections[0];
 const approved = connections.filter(({ status }) => status === 'approved');
 const firstProposed = connections.find(({ status }) => status === 'proposed');
+
+test('keeps the Connections Web within keyboard reach after the timeline credit', async ({ page }) => {
+  await page.goto('./');
+  await page.locator('.event-card').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Greg Oyan' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Web View' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Connections Web', exact: true })).toBeVisible();
+});
 
 test('opens the web from the timeline and keeps proposed connections hidden by default', async ({ page }) => {
   await page.goto('./');
@@ -143,4 +157,87 @@ test('study views have no serious or critical accessibility violations', async (
     const serious = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');
     expect(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   }
+});
+
+for (const [view, title, empty, previewHeading] of [
+  ['traditions', 'Traditions', 'No approved readings yet', traditions[0].passage],
+  ['dates', 'Date Ranges', 'No approved date ranges yet', dateRanges[0].title],
+  ['guided', 'Guided Path', 'No approved guided path yet', guidedPath.title],
+]) {
+  test(`${title} hides proposals by default, has explicit preview, and passes axe in both states`, async ({ page }) => {
+    await page.goto('./');
+    const link = page.getByRole('complementary', { name: 'Study views' }).getByRole('link', { name: title });
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL((url) => url.searchParams.get('view') === view && !url.searchParams.has('preview'));
+
+    await expect(page.getByRole('heading', { name: empty, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: previewHeading, exact: true })).toHaveCount(0);
+    await expectNoSeriousStudyViolations(page);
+
+    await page.getByRole('link', { name: 'Preview proposed material' }).click();
+    await expect(page).toHaveURL((url) => url.searchParams.get('view') === view && url.searchParams.get('preview') === 'proposed');
+    await expect(page.getByRole('heading', { name: previewHeading, exact: true })).toBeVisible();
+    await expect(page.getByText('Preview — pending Greg’s approval')).toBeVisible();
+    await expectNoSeriousStudyViolations(page);
+
+    await page.getByRole('link', { name: 'Exit preview' }).click();
+    await expect(page.getByRole('heading', { name: empty, exact: true })).toBeVisible();
+  });
+}
+
+async function expectNoSeriousStudyViolations(page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');
+  expect(serious.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+}
+
+test('compares Christian and Jewish interpretations with citations and opens an existing passage pair', async ({ page }) => {
+  await page.goto('./?view=traditions&preview=proposed');
+  const articles = page.getByRole('article');
+  await expect(articles).toHaveCount(traditions.length);
+  for (const { passage } of traditions) {
+    const article = page.getByRole('article', { name: passage, exact: true });
+    await expect(article.getByRole('heading', { name: 'Christian readings', exact: true })).toBeVisible();
+    await expect(article.getByRole('heading', { name: 'Jewish readings', exact: true })).toBeVisible();
+  }
+  const immanuel = page.getByRole('article', { name: 'Isaiah 7:14', exact: true });
+  await expect(immanuel.getByRole('link', { name: 'Rashi on Isaiah 7:14' }))
+    .toHaveAttribute('href', 'https://www.sefaria.org/Rashi_on_Isaiah.7.14');
+  await immanuel.getByRole('link', { name: 'Matthew 1:22–23' }).click();
+  await expect(page).toHaveURL((url) =>
+    url.searchParams.get('connection') === 'the-immanuel-sign' && url.searchParams.get('preview') === 'proposed');
+  await expect(page.getByRole('heading', { name: 'Passage View' })).toBeVisible();
+});
+
+test('shows alternative chronology and links to the existing era and event in Text View', async ({ page }) => {
+  await page.goto('./?view=dates&preview=proposed');
+  await expect(page.getByRole('article')).toHaveCount(dateRanges.length);
+  const exodus = page.getByRole('article', { name: 'The Exodus', exact: true });
+  await expect(exodus.getByText('Early proposal: c. 1446 BC · Late proposal: c. 1260 BC')).toBeVisible();
+  await exodus.getByRole('link', { name: 'Exodus & Wilderness', exact: true }).click();
+  await expect(page).toHaveURL(/\?view=text#era-3$/);
+  await expect(page.locator('#era-3').getByRole('heading', { name: 'Exodus & Wilderness', exact: true })).toBeInViewport();
+
+  await page.goBack();
+  await exodus.getByRole('link', { name: 'The Crossing of the Red Sea', exact: true }).click();
+  await expect(page).toHaveURL(/\?view=text#event-13$/);
+  await expect(page.locator('#event-13').getByRole('heading', { name: 'The Crossing of the Red Sea', exact: true })).toBeInViewport();
+});
+
+test('shows a 20-minute path with timed questions and links to a visible passage pair', async ({ page }) => {
+  await page.goto('./?view=guided&preview=proposed');
+  await expect(page.getByText('20 minutes total · 5 stops', { exact: true })).toBeVisible();
+  const stops = page.getByRole('list', { name: 'Guided path stops' }).locator(':scope > li');
+  await expect(stops).toHaveCount(5);
+  for (const [index, { title, minutes, questions }] of guidedPath.stops.entries()) {
+    const stop = stops.nth(index);
+    await expect(stop.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(stop.getByText(`Stop ${index + 1} · ${minutes} minutes`, { exact: true })).toBeVisible();
+    await expect(stop.getByRole('list').getByRole('listitem')).toHaveText(questions);
+  }
+  await stops.first().getByRole('link', { name: 'Read Genesis 12:3 and Acts 3:25' }).click();
+  await expect(page).toHaveURL((url) =>
+    url.searchParams.get('connection') === 'abraham-blessing' && url.searchParams.get('preview') === 'proposed');
+  await expect(page.getByRole('heading', { name: 'Acts 3:25', exact: true })).toBeVisible();
 });

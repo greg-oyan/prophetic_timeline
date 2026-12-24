@@ -296,13 +296,91 @@ aside.study-nav {
   padding: 0 .3rem;
 }
 
+.study-content {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.study-reading-group {
+  margin-top: .9rem;
+}
+
+.study-reading-group h3,
+.study-small-heading {
+  color: var(--study-gold);
+  font-size: .8rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.study-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+}
+
+.study-reading-group .study-reading-grid {
+  margin-top: .35rem;
+  list-style: none;
+}
+
+.study-reading {
+  padding: .7rem .85rem;
+  background: var(--bg-deep);
+  border: 1px solid var(--study-border);
+  border-radius: .4rem;
+}
+
+.study-reading p {
+  margin-top: .3rem;
+}
+
+.study-range {
+  color: var(--study-gold);
+  font-weight: 600;
+}
+
+.study-small-heading {
+  margin-top: .9rem;
+}
+
+.study-reference-list,
+.study-questions {
+  padding-inline-start: 1.2rem;
+}
+
+.study-reference-list {
+  color: var(--study-muted);
+  font-size: .9rem;
+}
+
+.study-path-intro {
+  border-inline-start: 3px solid var(--study-gold);
+}
+
+.study-stops {
+  list-style-position: inside;
+}
+
+.study-stops > li::marker {
+  font-size: 0;
+}
+
+.study-stops h3 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
 @media (max-width: 640px) {
   .study-era-key {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .study-cards,
-  .study-passages {
+  .study-passages,
+  .study-reading-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

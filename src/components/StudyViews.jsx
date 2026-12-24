@@ -1,8 +1,24 @@
 import React from 'react';
-import { isProposedVisible } from '../data/connections';
+import { isProposedVisible } from '../data/studyVisibility';
 import { eras } from '../data/timeline';
 
 export const studyEvents = new Map(eras.flatMap(({ events }) => events.map((event) => [event.id, event])));
+
+const studyLinks = [
+  ['web', 'Web View'],
+  ['passage', 'Passage View'],
+  ['traditions', 'Traditions'],
+  ['dates', 'Date Ranges'],
+  ['guided', 'Guided Path'],
+];
+
+export function StudyLinks() {
+  return (
+    <aside className="study-nav" aria-label="Study views">
+      {studyLinks.map(([view, name]) => <a key={view} href={studyHref('', view)}>{name}</a>)}
+    </aside>
+  );
+}
 
 export function studyHref(search, view, connection, preview = isProposedVisible(search)) {
   const params = new URLSearchParams(search);
@@ -30,6 +46,16 @@ export function StudyPage({ title, search, view, children }) {
       </header>
       {children}
     </main>
+  );
+}
+
+export function StudyEmpty({ title, search, view }) {
+  return (
+    <section className="study-panel">
+      <h2>{title}</h2>
+      <p>Proposed material is pending Greg’s approval and is not shown by default.</p>
+      <a href={studyHref(search, view, undefined, true)}>Preview proposed material</a>
+    </section>
   );
 }
 
