@@ -174,3 +174,50 @@ test('disables motion, prints both readers, and has clean accessible chrome', as
   await expect(target).toHaveCSS('break-inside', 'avoid');
   await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeHidden();
 });
+
+test('keeps the event counter, minimap and era zoom on the chosen event on tall screens', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 1400 });
+  await page.goto('./#event-1');
+  await expect(page.locator('.reader-hud span')).toHaveText('Event 1 / 42');
+  await page.getByRole('button', { name: 'Explore overview' }).evaluate((button) => button.click());
+  const dialog = page.getByRole('dialog', { name: 'Timeline overview' });
+  const track = dialog.getByRole('slider');
+  await track.focus();
+  for (const event of eras[0].events.slice(1)) {
+    await page.keyboard.press('ArrowRight');
+    await expect(track).toHaveAttribute('aria-valuetext', event.title);
+  }
+  await dialog.getByRole('button', { name: 'Zoom to current era' }).click();
+  await expect(dialog.locator('.minimap-caption')).toContainText(eras[0].name);
+  await expect(track).toHaveAttribute('aria-valuetext', eras[0].events.at(-1).title);
+  await page.keyboard.press('Escape');
+  await page.goto('./?last#event-42');
+  await expect(page.getByText('Event 42 / 42')).toBeInViewport();
+});
+
+test('keeps typed search text when a selection drag ends on the backdrop', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Search/ }).click();
+  const search = page.getByRole('combobox');
+  await search.fill('exodus');
+  const box = await search.boundingBox();
+  await page.mouse.move(box.x + 60, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(search).toHaveValue('exodus');
+  await page.mouse.click(2, 2);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('accepts search typing immediately and survives a failed references download', async ({ page }) => {
+  await page.route(/\/assets\/(SearchPanel|EventReferences).*\.js$/, (route) => route.abort());
+  await page.goto('./#event-12');
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('exodus');
+  await expect(page.getByRole('combobox')).toHaveValue('exodus');
+  await page.keyboard.press('Escape');
+  await page.locator('#event-12').getByText('Referenced by', { exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not load references.');
+  await expect(page.locator('.event-card')).toHaveCount(42);
+});

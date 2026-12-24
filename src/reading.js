@@ -28,12 +28,21 @@ export function currentEventId() {
   return eventsById.has(Number(id)) ? Number(id) : null;
 }
 
+let jump;
+
+// The last events cannot reach the reading line on tall screens, so a jump counts until the reader scrolls.
+export function jumpedEventId() {
+  return jump && Math.abs(window.scrollY - jump.scrollY) < 2 ? jump.id : null;
+}
+
 export function scrollToReadingId(id, focus = false) {
   const target = document.getElementById(id);
   if (!target) return;
   if (target.classList.contains('event-card')) target.classList.add('revealed', 'jump-revealed');
   if (focus) target.focus({ preventScroll: true });
   target.scrollIntoView({ behavior: 'instant' });
+  const event = /^event-(\d+)$/.exec(id);
+  jump = event && { id: Number(event[1]), scrollY: window.scrollY };
 }
 
 export function goToReader(view, eventId) {

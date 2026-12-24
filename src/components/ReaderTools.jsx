@@ -1,6 +1,5 @@
-import React, { createContext, lazy, Suspense, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-
-const SearchPanel = lazy(() => import('./SearchPanel'));
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import SearchPanel from './SearchPanel';
 
 const ReaderToolsContext = createContext(null);
 const modifiers = [
@@ -19,6 +18,7 @@ export function useReaderTools() {
 export function ReaderDialog({ title, children }) {
   const ref = useRef(null);
   const { close } = useReaderTools();
+  const pressedBackdrop = useRef(false);
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
@@ -30,7 +30,8 @@ export function ReaderDialog({ title, children }) {
       className="reader-dialog"
       aria-labelledby="reader-dialog-title"
       onCancel={(event) => { event.preventDefault(); close(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) close(); }}
+      onPointerDown={(event) => { pressedBackdrop.current = event.target === event.currentTarget; }}
+      onClick={(event) => { if (pressedBackdrop.current && event.target === event.currentTarget) close(); }}
     >
       <div className="reader-dialog-inner">
         <header>
@@ -78,11 +79,7 @@ export function ReaderTools({ children }) {
   return (
     <ReaderToolsContext.Provider value={{ panel, open, close }}>
       {children}
-      {panel === 'search' && (
-        <Suspense fallback={<ReaderDialog title="Search the timeline"><p role="status">Loading search…</p></ReaderDialog>}>
-          <SearchPanel />
-        </Suspense>
-      )}
+      {panel === 'search' && <SearchPanel />}
       {panel === 'shortcuts' && (
         <ReaderDialog title="Keyboard shortcuts">
           <dl className="reader-shortcuts">

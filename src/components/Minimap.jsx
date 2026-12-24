@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { eras } from '../data/timeline';
 import { readingEvents } from '../reading';
 
-export default function Minimap({ currentEra, activeIndex, visibleEvents, onScrub, onJump }) {
+export default function Minimap({ activeIndex, visibleEvents, onScrub, onJump }) {
   const [zoom, setZoom] = useState(false);
-  const groups = zoom ? [currentEra] : eras;
-  const events = groups.flatMap((era) => era.events);
   const current = readingEvents[activeIndex];
+  const groups = zoom ? [current.era] : eras;
+  const events = groups.flatMap((era) => era.events);
   const selectedIndex = Math.max(0, events.findIndex(({ id }) => id === current.id));
   const selected = events[selectedIndex];
 
@@ -43,7 +43,7 @@ export default function Minimap({ currentEra, activeIndex, visibleEvents, onScru
           }}
         />
       </div>
-      <p className="minimap-caption">{zoom ? currentEra.name : 'All eras'} · {selected.title}</p>
+      <p className="minimap-caption">{zoom ? current.era.name : 'All eras'} · {selected.title}</p>
       <button className="reader-button" type="button" onClick={() => onJump(selected.id)}>Jump to selected event</button>
     </div>
   );

@@ -10,7 +10,7 @@ import TextView from './components/TextView';
 import { StudyLinks } from './components/StudyViews';
 import Minimap from './components/Minimap';
 import { ReaderDialog, ReaderTools, useReaderTools } from './components/ReaderTools';
-import { currentEventId, goToReader, readingEvents, scrollToReadingId } from './reading';
+import { currentEventId, goToReader, jumpedEventId, readingEvents, scrollToReadingId } from './reading';
 
 import './styles/base.css';
 import './styles/navigation.css';
@@ -29,6 +29,16 @@ const studyViews = new Map([
   ['dates', lazy(() => import('./components/DateRangesView'))],
   ['guided', lazy(() => import('./components/GuidedPathView'))],
 ]);
+
+// Just below the scroll-margin that jumps leave above a card, whatever the viewport height.
+const readingLine = 120;
+
+function readingIndex(positions) {
+  const jumped = readingEvents.findIndex(({ id }) => id === jumpedEventId());
+  if (jumped !== -1) return jumped;
+  const index = positions.findIndex(({ bottom }) => bottom > readingLine);
+  return index === -1 ? positions.length - 1 : index;
+}
 
 function Timeline({ onTextView }) {
   const [{ progress, eraIndex, activeIndex, visibleEvents, navVisible }, setPosition] = useState({
@@ -65,7 +75,7 @@ function Timeline({ onTextView }) {
         setPosition({
           progress: maxScroll > 0 ? Math.min(100, Math.round(scroll / maxScroll * 100)) : 0,
           eraIndex: Math.max(0, sectionsInView.findLastIndex(({ top }) => top <= height * 0.4)),
-          activeIndex: Math.max(0, positions.findLastIndex(({ top }) => top <= height * 0.38)),
+          activeIndex: readingIndex(positions),
           visibleEvents: readingEvents.filter((_, i) => positions[i].bottom > 0 && positions[i].top < height).map(({ id }) => id),
           navVisible: scroll > height * 0.5,
         });
@@ -121,7 +131,7 @@ function Timeline({ onTextView }) {
       </main>
       {panel === 'overview' && (
         <ReaderDialog title="Timeline overview">
-          <Minimap currentEra={era} activeIndex={activeIndex} visibleEvents={visibleEvents} onScrub={scrub} onJump={jumpFromOverview} />
+          <Minimap activeIndex={activeIndex} visibleEvents={visibleEvents} onScrub={scrub} onJump={jumpFromOverview} />
         </ReaderDialog>
       )}
       {createPortal(
