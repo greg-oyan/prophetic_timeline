@@ -1,5 +1,7 @@
+/* global document, window */
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { eras } from '../src/data/timeline.js';
 
 const eraNames = [
   'Creation & The Fall',
@@ -107,4 +109,92 @@ test('uses the named era selector and its links by keyboard', async ({ page }) =
   const credit = page.getByRole('link', { name: 'Greg Oyan' });
   await expect(credit).toBeFocused();
   await expect(credit).toHaveAttribute('href', 'https://greg-oyan.github.io/');
+});
+
+test('scrolls with arrow keys without moving focus and keeps cards tabbable', async ({ page }) => {
+  await page.goto('./');
+  const body = page.locator('body');
+  const textView = page.getByRole('button', { name: 'Text View' });
+  await expect(textView).toBeInViewport();
+  await expect(body).toBeFocused();
+
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect(body).toBeFocused();
+
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(body).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(textView).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.event-card').first()).toBeFocused();
+});
+
+test('opens and leaves the readable text view with the keyboard', async ({ page }) => {
+  await page.goto('./?view=unknown&source=bookmark');
+  const textView = page.getByRole('button', { name: 'Text View' });
+  await expect(textView).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(textView).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\?view=text&source=bookmark$/);
+
+  const main = page.getByRole('main');
+  await expect(main.getByRole('region')).toHaveCount(8);
+  await expect(main.getByRole('article')).toHaveCount(42);
+  await page.keyboard.press('Tab');
+  await expect(main.getByRole('button', { name: 'Back to Timeline' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\?source=bookmark$/);
+  await expect(main).toHaveCount(0);
+  await expect(page.locator('.event-card')).toHaveCount(42);
+  await expect(textView).toBeInViewport();
+});
+
+test('opens text view at the top even when the timeline URL has an era fragment', async ({ page }) => {
+  await page.goto('./#era-4');
+  await page.getByRole('button', { name: 'Text View' }).click();
+
+  await expect(page).toHaveURL(/\?view=text$/);
+  await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Back to Timeline' })).toBeInViewport();
+});
+
+test('direct text view preserves timeline content and is accessible and printable', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => { document.documentElement.dataset.printInvoked = 'true'; };
+  });
+  await page.goto('./?view=text');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'The Prophetic Timeline', level: 1 })).toBeInViewport();
+  await expect(main.getByRole('region')).toHaveCount(8);
+  await expect(main.getByRole('article')).toHaveCount(42);
+  for (const era of eras) {
+    const section = main.getByRole('region', { name: era.name, exact: true });
+    await expect(section).toHaveAttribute('id', era.id);
+    await expect(section.locator('header')).toContainText(era.dateRange);
+    const content = await section.getByRole('article').evaluateAll((articles) =>
+      articles.map((article) => Array.from(article.children, (child) => child.textContent))
+    );
+    expect(content).toEqual(era.events.map(({ date, title, desc, scripture, prophetic }) =>
+      prophetic ? [date, title, desc, scripture, prophetic] : [date, title, desc, scripture]
+    ));
+  }
+  await expectNoSeriousViolations(page);
+
+  const print = main.getByRole('button', { name: 'Print', exact: true });
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(print).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveAttribute('data-print-invoked', 'true');
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(print).toBeHidden();
+  await expect(main.getByRole('button', { name: 'Back to Timeline' })).toBeHidden();
+  await expect(main).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await expect(main.getByRole('article').first()).toHaveCSS('break-inside', 'avoid');
+  await expect(main.getByRole('article')).toHaveCount(42);
 });
