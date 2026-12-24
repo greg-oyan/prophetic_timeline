@@ -224,6 +224,7 @@ test('keeps typed search text when a selection drag ends on the backdrop', async
 test('accepts search typing immediately and survives a failed references download', async ({ page }) => {
   await page.route(/\/assets\/(SearchPanel|EventReferences).*\.js$/, (route) => route.abort());
   await page.goto('./#event-12');
+  await expect(page.locator('#event-12').getByRole('heading')).toBeInViewport();
   await page.keyboard.press('Control+k');
   await page.keyboard.type('exodus');
   await expect(page.getByRole('combobox')).toHaveValue('exodus');
