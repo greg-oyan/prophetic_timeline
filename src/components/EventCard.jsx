@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import EventTools from './EventTools';
 
-export default function EventCard({ event, delay }) {
+export default function EventCard({ event, delay, linked }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -23,7 +24,9 @@ export default function EventCard({ event, delay }) {
   return (
     <div
       ref={ref}
+      id={`event-${event.id}`}
       className="event-card"
+      data-linked={linked}
       tabIndex={0}
       style={{ transitionDelay: `${delay}s` }}
     >
@@ -34,6 +37,7 @@ export default function EventCard({ event, delay }) {
       {event.prophetic && (
         <p className="prophetic-note">{event.prophetic}</p>
       )}
+      <EventTools event={event} />
     </div>
   );
 }
