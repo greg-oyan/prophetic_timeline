@@ -8,6 +8,9 @@ import EraSection from './components/EraSection';
 import Closing from './components/Closing';
 import TextView from './components/TextView';
 import { StudyLinks } from './components/StudyViews';
+import Minimap from './components/Minimap';
+import { ReaderDialog, ReaderTools, useReaderTools } from './components/ReaderTools';
+import { currentEventId, goToReader, readingEvents, scrollToReadingId } from './reading';
 
 import './styles/base.css';
 import './styles/navigation.css';
@@ -17,6 +20,7 @@ import './styles/events.css';
 import './styles/closing.css';
 import './styles/text-view.css';
 import './styles/study-views.css';
+import './styles/reader-tools.css';
 
 const studyViews = new Map([
   ['web', lazy(() => import('./components/WebView'))],
@@ -27,70 +31,94 @@ const studyViews = new Map([
 ]);
 
 function Timeline({ onTextView }) {
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [currentEra, setCurrentEra] = useState(eras[0].name);
-  const [navVisible, setNavVisible] = useState(false);
-
-  const accentColor =
-    eras.find((e) => e.name === currentEra)?.accent || '#c8a96e';
-
-  const handleScroll = useCallback(() => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    setScrollProgress(progress);
-    setNavVisible(scrollTop > window.innerHeight * 0.5);
-
-    // Determine current era
-    const scrollCenter = scrollTop + window.innerHeight * 0.4;
-    const sections = document.querySelectorAll('.era-section');
-    sections.forEach((section) => {
-      const top = section.offsetTop;
-      const bottom = top + section.offsetHeight;
-      if (scrollCenter >= top && scrollCenter < bottom) {
-        const name = section.getAttribute('data-era');
-        if (name) setCurrentEra(name);
-      }
-    });
-  }, []);
-
-  // Parallax
-  const handleParallax = useCallback(() => {
-    document.querySelectorAll('.parallax-bg .layer').forEach((layer) => {
-      const section = layer.closest('.era-section');
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
-      const offset = (rect.top / window.innerHeight) * -30;
-      layer.style.transform = `translateY(${offset}px)`;
-    });
+  const [{ progress, eraIndex, activeIndex, visibleEvents, navVisible }, setPosition] = useState({
+    progress: 0, eraIndex: 0, activeIndex: 0, visibleEvents: [], navVisible: false,
+  });
+  const [linkedEvent, setLinkedEvent] = useState(currentEventId);
+  const { open, panel } = useReaderTools();
+  const era = eras[eraIndex];
+  const scrub = useCallback((id) => {
+    setPosition((previous) => ({ ...previous, activeIndex: readingEvents.findIndex((event) => event.id === id) }));
+    scrollToReadingId(`event-${id}`);
   }, []);
 
   useEffect(() => {
+    const sections = eras.map(({ id }) => document.getElementById(id));
+    const cards = readingEvents.map(({ id }) => document.getElementById(`event-${id}`));
+    const layers = sections.map((section) => section.querySelector('.parallax-bg .layer'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
     const onScroll = () => {
-      requestAnimationFrame(() => {
-        handleScroll();
-        handleParallax();
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const height = window.innerHeight;
+        const scroll = window.scrollY;
+        const sectionsInView = sections.map((section) => section.getBoundingClientRect());
+        const positions = cards.map((card) => card.getBoundingClientRect());
+        const maxScroll = document.documentElement.scrollHeight - height;
+        setPosition({
+          progress: maxScroll > 0 ? Math.min(100, Math.round(scroll / maxScroll * 100)) : 0,
+          eraIndex: Math.max(0, sectionsInView.findLastIndex(({ top }) => top <= height * 0.4)),
+          activeIndex: Math.max(0, positions.findLastIndex(({ top }) => top <= height * 0.38)),
+          visibleEvents: readingEvents.filter((_, i) => positions[i].bottom > 0 && positions[i].top < height).map(({ id }) => id),
+          navVisible: scroll > height * 0.5,
+        });
+        layers.forEach((layer, index) => {
+          const { top, bottom } = sectionsInView[index];
+          if (reduced.matches) layer.style.transform = '';
+          else if (bottom >= -200 && top <= height + 200) layer.style.transform = `translateY(${top / height * -30}px)`;
+        });
       });
     };
+    const syncHash = () => {
+      const event = currentEventId();
+      setLinkedEvent(event);
+      if (event) scrollToReadingId(`event-${event}`);
+      onScroll();
+    };
+    syncHash();
+    if (/^#era-\d+$/.test(window.location.hash)) scrollToReadingId(window.location.hash.slice(1));
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [handleScroll, handleParallax]);
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('hashchange', syncHash);
+    reduced.addEventListener('change', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('hashchange', syncHash);
+      reduced.removeEventListener('change', onScroll);
+    };
+  }, []);
 
   return (
     <>
-      <ProgressBar progress={scrollProgress} color={accentColor} />
-      <Navigation
-        currentEra={currentEra}
-        visible={navVisible}
-        accentColor={accentColor}
-      />
-      <Hero onTextView={onTextView} />
-      {eras.map((era) => (
-        <EraSection key={era.id} era={era} />
-      ))}
-      <Closing />
+      <header>
+        <ProgressBar progress={progress} color={era.accent} />
+        <Navigation
+          currentEra={era.name}
+          visible={navVisible}
+          accentColor={era.accent}
+        />
+        <div className={`reader-hud${navVisible ? ' is-visible' : ''}`}>
+          <span>Event {activeIndex + 1} / {readingEvents.length}</span>
+          <button type="button" className="reader-button" onClick={(event) => open('overview', event.currentTarget)} aria-haspopup="dialog">Overview</button>
+        </div>
+        <a className="skip-link" href="#timeline-main">Skip to main content</a>
+      </header>
+      <main id="timeline-main" className="timeline-main" tabIndex={-1}>
+        <Hero onTextView={onTextView} />
+        {eras.map((item) => (
+          <EraSection key={item.id} era={item} linkedEvent={linkedEvent} />
+        ))}
+        <Closing />
+      </main>
+      {panel === 'overview' && (
+        <ReaderDialog title="Timeline overview">
+          <Minimap currentEra={era} activeIndex={activeIndex} visibleEvents={visibleEvents} onScrub={scrub} />
+        </ReaderDialog>
+      )}
       {createPortal(
         <StudyLinks />,
         document.getElementById('timeline-study-nav'),
@@ -99,15 +127,7 @@ function Timeline({ onTextView }) {
   );
 }
 
-function navigateToView(view) {
-  const url = new URL(window.location.href);
-  if (view) url.searchParams.set('view', view);
-  else url.searchParams.delete('view');
-  url.hash = '';
-  window.location.assign(url);
-}
-
-export default function App() {
+function Reader() {
   const search = window.location.search;
   const view = new URLSearchParams(search).get('view');
   const View = studyViews.get(view);
@@ -119,6 +139,10 @@ export default function App() {
     );
   }
   return view === 'text'
-    ? <TextView onBack={() => navigateToView()} />
-    : <Timeline onTextView={() => navigateToView('text')} />;
+    ? <TextView onBack={() => goToReader('')} />
+    : <Timeline onTextView={() => goToReader('text')} />;
+}
+
+export default function App() {
+  return <ReaderTools><Reader /></ReaderTools>;
 }

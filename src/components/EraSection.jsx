@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import EventCard from './EventCard';
 
-export default function EraSection({ era }) {
+export default function EraSection({ era, linkedEvent }) {
   const headerRef = useRef(null);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function EraSection({ era }) {
       </div>
       <div className="events-container">
         {era.events.map((event, i) => (
-          <EventCard key={event.id} event={event} delay={(i % 3) * 0.08} />
+          <EventCard key={event.id} event={event} delay={(i % 3) * 0.08} linked={linkedEvent === event.id} />
         ))}
       </div>
     </section>

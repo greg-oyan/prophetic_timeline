@@ -1,0 +1,49 @@
+import { eras } from './data/timeline';
+
+export const readingEvents = eras.flatMap((era) => era.events.map((event) => ({ ...event, era })));
+export const eventsById = new Map(readingEvents.map((event) => [event.id, event]));
+export const views = [
+  ['', 'Timeline'],
+  ['text', 'Text View'],
+  ['web', 'Web View'],
+  ['passage', 'Passage View'],
+  ['traditions', 'Traditions'],
+  ['dates', 'Date Ranges'],
+  ['guided', 'Guided Path'],
+];
+
+export function readingUrl(view, eventId) {
+  const url = new URL(window.location.href);
+  if (view) url.searchParams.set('view', view);
+  else url.searchParams.delete('view');
+  url.searchParams.delete('event');
+  url.searchParams.delete('connection');
+  url.hash = eventId ? `event-${eventId}` : '';
+  return url;
+}
+
+export function currentEventId() {
+  const { hash, search } = window.location;
+  const id = /^#event-(\d+)$/.exec(hash)?.[1] ?? new URLSearchParams(search).get('event');
+  return eventsById.has(Number(id)) ? Number(id) : null;
+}
+
+export function scrollToReadingId(id, focus = false) {
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (target.classList.contains('event-card')) target.classList.add('revealed', 'jump-revealed');
+  if (focus) target.focus({ preventScroll: true });
+  target.scrollIntoView({ behavior: 'instant' });
+}
+
+export function goToReader(view, eventId) {
+  const current = new URLSearchParams(window.location.search).get('view');
+  const url = readingUrl(view, eventId);
+  if (eventId && (current ?? '') === view) {
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    window.dispatchEvent(new Event('hashchange'));
+    scrollToReadingId(`event-${eventId}`, true);
+  } else {
+    window.location.assign(url);
+  }
+}

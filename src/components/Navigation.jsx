@@ -24,6 +24,17 @@ export default function Navigation({ currentEra, visible, accentColor }) {
     }
   }
 
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (event) => {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [expanded]);
+
   return (
     <>
       <nav className={`sticky-nav${visible ? ' visible' : ''}`}>

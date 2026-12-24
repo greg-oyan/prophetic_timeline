@@ -14,6 +14,8 @@ test('keeps the Connections Web within keyboard reach after the timeline credit'
   await page.goto('./');
   await page.locator('.event-card').last().focus();
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Greg Oyan' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Web View' })).toBeFocused();

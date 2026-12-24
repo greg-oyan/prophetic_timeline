@@ -1,6 +1,7 @@
 import React from 'react';
 import { isProposedVisible } from '../data/studyVisibility';
 import { eras } from '../data/timeline';
+import { ReaderButtons } from './ReaderTools';
 
 export const studyEvents = new Map(eras.flatMap(({ events }) => events.map((event) => [event.id, event])));
 
@@ -43,6 +44,7 @@ export function StudyPage({ title, search, view, children }) {
         <p className="study-kicker">The Prophetic Timeline · Study views</p>
         <h1>{title}</h1>
         {isProposedVisible(search) && <p className="study-preview">Preview — pending Greg’s approval</p>}
+        <ReaderButtons />
       </header>
       {children}
     </main>
