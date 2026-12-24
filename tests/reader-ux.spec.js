@@ -195,6 +195,17 @@ test('keeps the event counter, minimap and era zoom on the chosen event on tall 
   await expect(page.getByText('Event 42 / 42')).toBeInViewport();
 });
 
+test('selects the finale in the overview after scrolling to the bottom on a tall screen', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize().width, height: 1400 });
+  await page.goto('./');
+  await page.keyboard.press('Control+End');
+  await expect(page.getByRole('progressbar', { name: 'Reading progress' })).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByText('Event 42 / 42')).toBeInViewport();
+  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  const track = page.getByRole('dialog', { name: 'Timeline overview' }).getByRole('slider');
+  await expect(track).toHaveAttribute('aria-valuetext', eras.at(-1).events.at(-1).title);
+});
+
 test('keeps typed search text when a selection drag ends on the backdrop', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: /^Search/ }).click();

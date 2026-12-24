@@ -33,9 +33,10 @@ const studyViews = new Map([
 // Just below the scroll-margin that jumps leave above a card, whatever the viewport height.
 const readingLine = 120;
 
-function readingIndex(positions) {
+function readingIndex(positions, atBottom) {
   const jumped = readingEvents.findIndex(({ id }) => id === jumpedEventId());
   if (jumped !== -1) return jumped;
+  if (atBottom) return positions.length - 1;
   const index = positions.findIndex(({ bottom }) => bottom > readingLine);
   return index === -1 ? positions.length - 1 : index;
 }
@@ -75,7 +76,7 @@ function Timeline({ onTextView }) {
         setPosition({
           progress: maxScroll > 0 ? Math.min(100, Math.round(scroll / maxScroll * 100)) : 0,
           eraIndex: Math.max(0, sectionsInView.findLastIndex(({ top }) => top <= height * 0.4)),
-          activeIndex: readingIndex(positions),
+          activeIndex: readingIndex(positions, maxScroll > 0 && scroll >= maxScroll - 2),
           visibleEvents: readingEvents.filter((_, i) => positions[i].bottom > 0 && positions[i].top < height).map(({ id }) => id),
           navVisible: scroll > height * 0.5,
         });
