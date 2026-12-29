@@ -15,7 +15,7 @@ An interactive timeline of 42 biblical events, from Creation to the New Creation
 
 ## Why it matters
 
-these events are usually read one passage at a time. Seeing them in order makes the larger story, and the places where readers disagree, easier to follow.
+These events are usually read one passage at a time. Seeing them in order makes the larger story, and the places where readers disagree, easier to follow.
 
 ## Status
 
@@ -24,7 +24,7 @@ these events are usually read one passage at a time. Seeing them in order makes 
 **Not yet:**
 
 - The live site is not serving.
-- The [study views](docs/study-views.md) (Web, Passage, Traditions, Date Ranges and Guided Path) show no material until Greg approves it. Drafts can be previewed.
+- The [study views](docs/study-views.md) (Web, Passage, Traditions, Date Ranges and Guided Path) show no material until it has been reviewed. Drafts can be previewed.
 - The tests do not cover other browser engines or real phones.
 
 ## Run it locally
@@ -46,7 +46,7 @@ Then open http://localhost:5173/prophetic_timeline/. Tests and deployment are co
 
 **Credits:** Created by [Greg Oyan](https://greg-oyan.github.io/) ([citation](CITATION.cff)). Thanks to [Matt (`mattrfrisbee`)](https://github.com/mattrfrisbee) for his work on alternate timeline views. The [`mattbranch`](https://github.com/greg-oyan/prophetic_timeline/tree/mattbranch) stage view and [`3d-timeline`](https://github.com/greg-oyan/prophetic_timeline/tree/3d-timeline) perspective view are separate alternatives on their own branches. Scripture excerpts in Passage View are from the [World English Bible Classic](src/data/scripture/LICENSES.md), which is in the public domain.
 
-**License:** This repository has no license file.
+**License:** [MIT](LICENSE). The license does not cover third-party data, scripture texts, or images.
 
 **More:** [About the timeline](docs/about.md)
 
