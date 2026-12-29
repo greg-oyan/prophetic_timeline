@@ -214,3 +214,8 @@ test('direct text view preserves timeline content and is accessible and printabl
   await expect(main.getByRole('article').first()).toHaveCSS('break-inside', 'avoid');
   await expect(main.getByRole('article')).toHaveCount(42);
 });
+
+test('states the approved date wording in the footer', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('All scripture references from the Bible. Dates are approximate, and many are debated.', { exact: true })).toBeVisible();
+});
