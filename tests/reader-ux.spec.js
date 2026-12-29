@@ -73,6 +73,17 @@ test('keeps one search icon in the header and keyboard hints off small or touch 
   }
 });
 
+test('keeps a valid search selection when the window narrows while search is open', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('option', { selected: true })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('scrubs all 42 events, zooms the active era, and leaves browser scrolling intact', async ({ page }) => {
   await page.goto('./');
   const overview = page.getByRole('button', { name: 'Explore overview' });
