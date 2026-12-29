@@ -1,3 +1,4 @@
+/* global document */
 import { expect, test } from '@playwright/test';
 import { eras } from '../src/data/timeline.js';
 
@@ -59,4 +60,26 @@ test('an explicit era anchor takes precedence over the event query bookmark', as
   await page.reload();
   await expect(heading).toBeInViewport();
   await expect(card).toHaveAttribute('data-linked', 'false');
+});
+
+test('keeps a linked event in view when web fonts arrive after the jump', async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route('https://fonts.gstatic.com/**', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('./?event=42', { waitUntil: 'domcontentloaded' });
+  const heading = page.locator('#event-42').getByRole('heading');
+  await expect(heading).toBeInViewport();
+  expect(await page.evaluate(() => document.fonts.status)).toBe('loading');
+  // Scroll anchoring sometimes hides the shift, and not every browser has it.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  const fallbackHeight = await height();
+
+  release();
+  await page.evaluate(() => document.fonts.ready);
+  expect(await height()).not.toBe(fallbackHeight);
+  await expect(heading).toBeInViewport({ ratio: 1 });
 });

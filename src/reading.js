@@ -35,6 +35,18 @@ export function jumpedEventId() {
   return jump && Math.abs(window.scrollY - jump.scrollY) < 2 ? jump.id : null;
 }
 
+// Web fonts that arrive after a jump reflow the page and move the target, unless the reader has taken over.
+function realignAfterFonts(id) {
+  const reader = new AbortController();
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    window.addEventListener(type, () => reader.abort(), { signal: reader.signal, passive: true });
+  }
+  document.fonts.ready.then(() => {
+    if (!reader.signal.aborted) scrollToReadingId(id);
+    reader.abort();
+  });
+}
+
 export function scrollToReadingId(id, focus = false) {
   const target = document.getElementById(id);
   if (!target) return;
@@ -43,6 +55,7 @@ export function scrollToReadingId(id, focus = false) {
   target.scrollIntoView({ behavior: 'instant' });
   const event = /^event-(\d+)$/.exec(id);
   jump = event && { id: Number(event[1]), scrollY: window.scrollY };
+  if (document.fonts.status === 'loading') realignAfterFonts(id);
 }
 
 export function goToReader(view, eventId) {
