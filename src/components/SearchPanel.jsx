@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { goToReader, readingEvents, views } from '../reading';
-import { ReaderDialog, useReaderTools } from './ReaderTools';
+import { noKeyboardHints, ReaderDialog, useReaderTools } from './ReaderTools';
 
 function searchText(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -31,7 +31,9 @@ const commands = [
 }));
 
 function resultsFor(query) {
-  const visible = commands.filter((entry) => entry.panel !== 'overview' || document.querySelector('.timeline-main'));
+  const hintless = window.matchMedia(noKeyboardHints).matches;
+  const visible = commands.filter((entry) => (entry.panel !== 'overview' || document.querySelector('.timeline-main'))
+    && !(entry.panel === 'shortcuts' && hintless));
   const tokens = query.trim().split(/\s+/).map(searchText).filter(Boolean);
   if (!tokens.length) return visible;
   return visible.map((entry) => {
@@ -45,6 +47,7 @@ export default function SearchPanel() {
   const [active, setActive] = useState(0);
   const input = useRef(null);
   const results = resultsFor(query);
+  const selected = Math.min(active, results.length - 1);
   const { open, close } = useReaderTools();
 
   useLayoutEffect(() => { input.current.focus(); }, []);
@@ -75,10 +78,10 @@ export default function SearchPanel() {
     if (!results.length) return;
     if (event.key === 'Enter') {
       event.preventDefault();
-      choose(results[active]);
+      choose(results[selected]);
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const next = (active + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
+      const next = (selected + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length;
       setActive(next);
       document.getElementById(`reader-result-${results[next].key}`)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     }
@@ -94,7 +97,7 @@ export default function SearchPanel() {
         aria-autocomplete="list"
         aria-expanded={results.length > 0}
         aria-controls="reader-results"
-        aria-activedescendant={results.length ? `reader-result-${results[active].key}` : undefined}
+        aria-activedescendant={results.length ? `reader-result-${results[selected].key}` : undefined}
         autoComplete="off"
         placeholder="Event, era, or scripture reference"
         value={query}
@@ -107,7 +110,7 @@ export default function SearchPanel() {
             key={entry.key}
             id={`reader-result-${entry.key}`}
             role="option"
-            aria-selected={active === index}
+            aria-selected={selected === index}
             onClick={() => choose(entry)}
           >
             <span><strong>{entry.title}</strong><small>{entry.meta}</small></span>

@@ -21,10 +21,14 @@
   pointer-events: none;
 }
 
-.hero-text-view {
+.hero-tools {
   position: absolute;
   top: 1rem;
   right: 1rem;
+  display: flex;
+  gap: .25rem;
+}
+.hero-text-view {
   border: 1px solid #8a8580;
   border-radius: 4px;
   background: var(--bg-deep);

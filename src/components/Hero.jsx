@@ -1,11 +1,14 @@
 import React from 'react';
-import { ReaderButtons, useReaderTools } from './ReaderTools';
+import { ReaderButtons, SearchButton, useReaderTools } from './ReaderTools';
 
 export default function Hero({ onTextView }) {
   const { open } = useReaderTools();
   return (
     <section className="hero">
-      <button className="hero-text-view" type="button" onClick={onTextView}>Text View</button>
+      <div className="hero-tools">
+        <button className="hero-text-view" type="button" onClick={onTextView}>Text View</button>
+        <SearchButton />
+      </div>
       <h1>The Prophetic Timeline</h1>
       <p className="subtitle">
         From Creation to the New Creation &mdash; an immersive journey through

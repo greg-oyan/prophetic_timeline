@@ -143,7 +143,7 @@ test('scrolls with arrow keys without moving focus and keeps cards tabbable', as
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(textView).toBeFocused();
-  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
   await expect(page.locator('.event-card').first()).toBeFocused();
 });
 

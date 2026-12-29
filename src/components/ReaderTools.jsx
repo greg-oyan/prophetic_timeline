@@ -1,7 +1,10 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import SearchPanel from './SearchPanel';
 
 const ReaderToolsContext = createContext(null);
+// Matches the media query in reader-tools.css that hides keyboard hints.
+export const noKeyboardHints = '(max-width: 767.98px), (hover: none), (pointer: coarse)';
 const modifiers = [
   ['Ctrl / ⌘ K', 'Open search'],
   ['?', 'Open keyboard shortcuts'],
@@ -87,6 +90,10 @@ export function ReaderTools({ children }) {
           </dl>
         </ReaderDialog>
       )}
+      {createPortal(
+        <button className="shortcut-help" type="button" aria-haspopup="dialog" onClick={(event) => open('shortcuts', event.currentTarget)}>Keyboard shortcuts</button>,
+        document.getElementById('shortcut-help'),
+      )}
     </ReaderToolsContext.Provider>
   );
 }
@@ -115,12 +122,21 @@ export function CopyLink({ getLink, label = 'Copy view link' }) {
   );
 }
 
-export function ReaderButtons() {
+export function SearchButton() {
   const { open } = useReaderTools();
   return (
+    <button className="reader-button search-button" type="button" aria-label="Search" title="Search (Ctrl+K or ⌘K)" aria-haspopup="dialog" onClick={(event) => open('search', event.currentTarget)}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </svg>
+    </button>
+  );
+}
+
+export function ReaderButtons() {
+  return (
     <div className="reader-actions">
-      <button className="reader-button" type="button" aria-haspopup="dialog" onClick={(event) => open('search', event.currentTarget)}>Search <kbd>Ctrl / ⌘ K</kbd></button>
-      <button className="reader-button" type="button" aria-haspopup="dialog" onClick={(event) => open('shortcuts', event.currentTarget)}>Shortcuts <kbd>?</kbd></button>
       <CopyLink getLink={() => {
         const url = new URL(window.location.href);
         url.hash = '';
