@@ -8,4 +8,4 @@ By default, only approved connections are shown. None are approved yet, so these
 
 Passage View reads from a committed [public-domain World English Bible Classic extract](../src/data/scripture/LICENSES.md), with no live Bible API or key.
 
-Three more study views are available below the timeline. **Traditions** compares cited readings (`?view=traditions&preview=proposed`), **Date Ranges** explains historical uncertainties without changing the timeline dates (`?view=dates&preview=proposed`), and **Guided Path** offers five discussion stops in 20 minutes (`?view=guided&preview=proposed`). All three are pending Greg's approval and are hidden without the explicit preview.
+Three more study views have direct URLs. **Traditions** compares cited readings (`?view=traditions&preview=proposed`), **Date Ranges** explains historical uncertainties without changing the timeline dates (`?view=dates&preview=proposed`), and **Guided Path** offers five discussion stops in 20 minutes (`?view=guided&preview=proposed`). All three are pending Greg's approval and are hidden without the explicit preview.
