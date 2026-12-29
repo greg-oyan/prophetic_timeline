@@ -1,7 +1,7 @@
 import React from 'react';
 import { isProposedVisible } from '../data/studyVisibility';
 import { eras } from '../data/timeline';
-import { ReaderButtons } from './ReaderTools';
+import { ReaderButtons, SearchButton } from './ReaderTools';
 
 export const studyEvents = new Map(eras.flatMap(({ events }) => events.map((event) => [event.id, event])));
 
@@ -35,11 +35,14 @@ export function studyHref(search, view, connection, preview = isProposedVisible(
 export function StudyPage({ title, search, view, children }) {
   return (
     <main className="study-page">
-      <nav className="study-nav" aria-label="Study views">
-        <a href={studyHref(search)}>Timeline</a>
-        {view === 'passage' && <a href={studyHref(search, 'web')}>Web View</a>}
-        {isProposedVisible(search) && <a href={studyHref(search, view, undefined, false)}>Exit preview</a>}
-      </nav>
+      <div className="study-top">
+        <nav className="study-nav" aria-label="Study views">
+          <a href={studyHref(search)}>Timeline</a>
+          {view === 'passage' && <a href={studyHref(search, 'web')}>Web View</a>}
+          {isProposedVisible(search) && <a href={studyHref(search, view, undefined, false)}>Exit preview</a>}
+        </nav>
+        <SearchButton />
+      </div>
       <header className="study-header">
         <p className="study-kicker">The Prophetic Timeline · Study views</p>
         <h1>{title}</h1>

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { goToReader, readingEvents, views } from '../reading';
-import { ReaderDialog, useReaderTools } from './ReaderTools';
+import { noKeyboardHints, ReaderDialog, useReaderTools } from './ReaderTools';
 
 function searchText(value) {
   return value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
@@ -31,7 +31,9 @@ const commands = [
 }));
 
 function resultsFor(query) {
-  const visible = commands.filter((entry) => entry.panel !== 'overview' || document.querySelector('.timeline-main'));
+  const hintless = window.matchMedia(noKeyboardHints).matches;
+  const visible = commands.filter((entry) => (entry.panel !== 'overview' || document.querySelector('.timeline-main'))
+    && !(entry.panel === 'shortcuts' && hintless));
   const tokens = query.trim().split(/\s+/).map(searchText).filter(Boolean);
   if (!tokens.length) return visible;
   return visible.map((entry) => {

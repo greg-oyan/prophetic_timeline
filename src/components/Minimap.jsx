@@ -12,7 +12,10 @@ export default function Minimap({ activeIndex, visibleEvents, onScrub, onJump })
 
   return (
     <div className="minimap">
-      <p id="minimap-hint">Drag or use the arrow keys to choose an event. Press Enter to jump to it.</p>
+      <p id="minimap-hint">
+        Drag<span className="key-hint"> or use the arrow keys</span> to choose an event.
+        <span className="key-hint"> Press Enter to jump to it.</span>
+      </p>
       <button className="reader-button" type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>
         Zoom to current era
       </button>
