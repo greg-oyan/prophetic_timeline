@@ -12,7 +12,7 @@ export default function Closing() {
       </section>
       <footer>
         <p>The Prophetic Timeline &mdash; 42 events from Creation to the New Creation</p>
-        <p>All scripture references from the Bible. Dates follow mainstream scholarly consensus where available.</p>
+        <p>All scripture references from the Bible. Dates are approximate, and many are debated.</p>
       </footer>
     </>
   );
