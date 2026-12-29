@@ -38,9 +38,21 @@ export function jumpedEventId() {
 // Web fonts that arrive after a jump reflow the page and move the target, unless the reader has taken over.
 function realignAfterFonts(id) {
   const reader = new AbortController();
-  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
-    window.addEventListener(type, () => reader.abort(), { signal: reader.signal, passive: true });
-  }
+  const { signal } = reader;
+  const page = () => [window.scrollY, document.documentElement.scrollHeight];
+  let [y, height] = page();
+  // Scrollbar drags send only scroll events. Reflow also scrolls, but it changes the page height.
+  window.addEventListener('scroll', () => {
+    const [nextY, nextHeight] = page();
+    if (nextHeight === height && Math.abs(nextY - y) > 2) reader.abort();
+    [y, height] = [nextY, nextHeight];
+  }, { signal, passive: true });
+  // Deferred so the key press that started this jump does not count.
+  setTimeout(() => {
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      window.addEventListener(type, () => reader.abort(), { signal, passive: true });
+    }
+  });
   document.fonts.ready.then(() => {
     if (!reader.signal.aborted) scrollToReadingId(id);
     reader.abort();
