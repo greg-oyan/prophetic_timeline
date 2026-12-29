@@ -1,79 +1,53 @@
 # The Prophetic Timeline
 
-Created by [Greg Oyan](https://greg-oyan.github.io/) · [Citation](CITATION.cff)
+An interactive timeline of 42 biblical events, from Creation to the New Creation, each with its scripture references.
 
-**An immersive visual journey through Biblical prophetic history — 42 events from Creation to the New Creation.**
+**Live link:** https://greg-oyan.github.io/prophetic_timeline/ (not working yet: the page returns 404)
 
-An interactive, cinematic timeline tracing the prophetic arc of Scripture: from Genesis through the Exile, the fall of the Temple in 70 AD, and forward to the Second Coming. Each event carries scripture references and its prophetic connections to other events, so the timeline reads as a web of fulfillment rather than a list of dates.
+![The Prophetic Timeline opening screen](docs/screenshot.png)
 
-## Design intent
+## What it does
 
-- **Cinematic, not academic** — Cormorant Garamond typography, dark immersive presentation, built to be *experienced* rather than skimmed
-- **Connections over chronology** — events link to the prophecies they fulfill and the ones they set up
-- **Text-first** — every claim is anchored to chapter-and-verse references rather than paraphrase
+- Presents 42 events in eight eras as a scrolling timeline.
+- Offers a plain Text View of the same events that you can print.
+- Searches events, scripture references and views, and has a timeline overview for jumping between events.
+- Copies a link to a view or to a single event.
 
-## Stack
+## Why it matters
 
-React (Vite), single-page app, deployable as a static site.
+these events are usually read one passage at a time. Seeing them in order makes the larger story, and the places where readers disagree, easier to follow.
 
-```bash
-npm install
-npm run dev      # local development
-npm run build    # production build to ./dist
-```
+## Status
 
-## Who it's for
+**Works:** the timeline, Text View, search, the overview and event links, tested in Chromium at desktop and phone screen sizes.
 
-Readers and students who want to explore biblical history and prophecy through an interactive timeline with scripture references.
+**Not yet:**
 
-## Screenshot
+- The live site is not serving.
+- The [study views](docs/study-views.md) (Web, Passage, Traditions, Date Ranges and Guided Path) show no material until Greg approves it. Drafts can be previewed.
+- The tests do not cover other browser engines or real phones.
 
-![Desktop view of The Prophetic Timeline landing page](docs/screenshot.png)
+## Run it locally
 
-## Testing
-
-Use Node.js 20.19 or newer. The dev server opens at `http://localhost:5173/prophetic_timeline/`.
+You need Git and Node.js (20.19+, 22.13+ or 24+).
 
 ```bash
+git clone https://github.com/greg-oyan/prophetic_timeline.git
+cd prophetic_timeline
 npm ci
-npm run lint
-npm run test:unit
-npm run build
-npx playwright install chromium
-npm test
+npm run dev
 ```
 
-Playwright tests the production build on desktop and mobile, including scrolling, keyboard navigation, and axe accessibility checks.
+Then open http://localhost:5173/prophetic_timeline/. Tests and deployment are covered in [development notes](docs/development.md).
 
-## Study views
+## Limits, credits and license
 
-Open **Web View** or **Passage View** below the timeline. The Connections Web shows how passages might relate by quotation, allusion, pattern, or traditional reading. Highlight one of the four threads to explore it without hiding the others.
+**Limits:** The timeline presents selected events and scripture references, not a complete chronology. It needs JavaScript and does not cache the site for offline use. The site has no accounts and does not store user data. It loads its fonts from Google Fonts.
 
-By default, only approved connections are shown. Reviewers can explicitly opt in with `?view=web&preview=proposed`. Proposals are pending Greg’s approval, not established interpretations. This preview parameter is a visibility toggle, not access control; the draft data is part of the static site.
+**Credits:** Created by [Greg Oyan](https://greg-oyan.github.io/) ([citation](CITATION.cff)). Thanks to [Matt (`mattrfrisbee`)](https://github.com/mattrfrisbee) for his work on alternate timeline views. The [`mattbranch`](https://github.com/greg-oyan/prophetic_timeline/tree/mattbranch) stage view and [`3d-timeline`](https://github.com/greg-oyan/prophetic_timeline/tree/3d-timeline) perspective view are separate alternatives on their own branches. Scripture excerpts in Passage View are from the [World English Bible Classic](src/data/scripture/LICENSES.md), which is in the public domain.
 
-Passage View reads from a committed [public-domain World English Bible Classic extract](src/data/scripture/LICENSES.md), with no live Bible API or key.
+**License:** This repository has no license file.
 
-Three more study views are available below the timeline. **Traditions** compares cited readings (`?view=traditions&preview=proposed`), **Date Ranges** explains historical uncertainties without changing the timeline dates (`?view=dates&preview=proposed`), and **Guided Path** offers five discussion stops in 20 minutes (`?view=guided&preview=proposed`). All three are pending Greg’s approval and are hidden without the explicit preview.
+**More:** [About the timeline](docs/about.md)
 
-## Deployment
-
-Deploying from `main` needs both of these repository settings:
-
-1. **Settings → Pages → Build and deployment → Source → GitHub Actions**.
-2. **Settings → Environments → github-pages → Deployment branches and tags** must allow the `main` branch.
-
-If only the first is set, the deploy job can be rejected with `Branch "main" is not allowed to deploy to github-pages due to environment protection rules.`
-
-The workflow builds and tests the site before publishing `dist` on pushes to `main` or manual runs. Pull requests run checks without deploying.
-
-## Limits
-
-The timeline presents selected events and scripture references, not a complete chronology. It needs JavaScript to display the interactive timeline and does not cache the site for offline use. The site has no accounts and does not store user data.
-
-## Branches & credits
-
-Thanks to [Matt (`mattrfrisbee`)](https://github.com/mattrfrisbee) for his work on alternate timeline views. The [`mattbranch`](https://github.com/greg-oyan/prophetic_timeline/tree/mattbranch) stage view and [`3d-timeline`](https://github.com/greg-oyan/prophetic_timeline/tree/3d-timeline) perspective view are separate alternatives; this work stays on `main`'s code.
-
-## Related work
-
-Part of a broader set of interactive scripture projects, alongside [the-pauline-witness](https://github.com/greg-oyan/the-pauline-witness) — a reconstruction of Paul's teaching from the strongest textual evidence.
+More from Greg: https://greg-oyan.github.io/
