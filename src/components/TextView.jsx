@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { eras } from '../data/timeline';
 import { currentEventId, scrollToReadingId } from '../reading';
 import EventTools from './EventTools';
-import { ReaderButtons } from './ReaderTools';
+import { ReaderButtons, SearchButton } from './ReaderTools';
 
 export default function TextView({ onBack }) {
   const [linkedEvent, setLinkedEvent] = useState(currentEventId);
@@ -26,6 +26,7 @@ export default function TextView({ onBack }) {
         <div className="text-view-actions">
           <button type="button" onClick={onBack}>Back to Timeline</button>
           <button type="button" onClick={() => window.print()}>Print</button>
+          <SearchButton />
         </div>
         <ReaderButtons />
       </header>

@@ -40,6 +40,50 @@ test('uses the skip link, keyboard search, event permalink and shortcuts without
   await expect(card.getByRole('heading')).toBeInViewport();
 });
 
+test('keeps one search icon in the header and keyboard hints off small or touch screens', async ({ page, isMobile }) => {
+  for (const path of ['./', './?view=text', './?view=web']) {
+    await page.goto(path);
+    const search = page.getByRole('button', { name: 'Search', exact: true });
+    await expect(search).toHaveCount(1);
+    await expect(search).toHaveAttribute('title', /Ctrl\+K/);
+    await expect(page.getByRole('button', { name: /^Shortcuts/ })).toHaveCount(0);
+    await expect(page.locator('kbd:visible')).toHaveCount(0);
+  }
+
+  const help = page.getByRole('button', { name: 'Keyboard shortcuts' });
+  const hintsShown = async (shown) => {
+    await expect(help).toBeVisible({ visible: shown });
+    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await expect(page.getByRole('option', { name: /^Keyboard shortcuts/ })).toHaveCount(shown ? 1 : 0);
+    await expect(page.locator('kbd:visible').first()).toBeVisible({ visible: shown });
+    await page.keyboard.press('Escape');
+  };
+  await page.goto('./');
+  await hintsShown(!isMobile);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await hintsShown(false);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await hintsShown(!isMobile);
+
+  if (!isMobile) {
+    await help.click();
+    await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(help).toBeFocused();
+  }
+});
+
+test('keeps a valid search selection when the window narrows while search is open', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('option', { selected: true })).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('scrubs all 42 events, zooms the active era, and leaves browser scrolling intact', async ({ page }) => {
   await page.goto('./');
   const overview = page.getByRole('button', { name: 'Explore overview' });
