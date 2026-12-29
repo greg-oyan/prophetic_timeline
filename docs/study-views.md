@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-Open **Web View** or **Passage View** below the timeline. The Connections Web shows how passages might relate by quotation, allusion, pattern, or traditional reading. Highlight one of the four threads to explore it without hiding the others.
+Open **Web View** at `?view=web` or **Passage View** at `?view=passage`. The Connections Web shows how passages might relate by quotation, allusion, pattern, or traditional reading. Highlight one of the four threads to explore it without hiding the others.
 
 By default, only approved connections are shown. None are approved yet, so these views start empty. Reviewers can explicitly opt in with `?view=web&preview=proposed`. Proposals are pending Greg's approval, not established interpretations. This preview parameter is a visibility toggle, not access control; the draft data is part of the static site.
 
