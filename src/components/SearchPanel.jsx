@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { hasStudyContent } from '../data/studyRooms';
 import { goToReader, readingEvents, views } from '../reading';
 import { noKeyboardHints, ReaderDialog, useReaderTools } from './ReaderTools';
 
@@ -33,7 +34,7 @@ const commands = [
 function resultsFor(query) {
   const hintless = window.matchMedia(noKeyboardHints).matches;
   const visible = commands.filter((entry) => (entry.panel !== 'overview' || document.querySelector('.timeline-main'))
-    && !(entry.panel === 'shortcuts' && hintless));
+    && !(entry.panel === 'shortcuts' && hintless) && hasStudyContent(entry.view));
   const tokens = query.trim().split(/\s+/).map(searchText).filter(Boolean);
   if (!tokens.length) return visible;
   return visible.map((entry) => {
