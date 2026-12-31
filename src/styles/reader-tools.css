@@ -27,7 +27,6 @@ body:has(.text-view) .site-credit { color: #484848; }
 .text-view :where(a, button, input, summary):focus-visible { outline-color: #49320b; }
 
 .reader-actions,
-.hero-entry,
 .event-tools {
   display: flex;
   flex-wrap: wrap;
@@ -35,8 +34,6 @@ body:has(.text-view) .site-credit { color: #484848; }
   gap: .5rem;
 }
 
-.hero-entry { justify-content: center; margin-block-end: 1rem; }
-.hero-entry .reader-actions { justify-content: center; }
 .study-header .reader-actions,
 .text-view-header .reader-actions { margin-block-start: .75rem; }
 
@@ -120,6 +117,29 @@ body:has(.text-view) .shortcut-help { color: #484848; }
 }
 
 .copy-status { font-size: .8rem; }
+
+/* The link icon stays out of the way until the event is hovered or reached by keyboard. */
+.event-title { display: flex; align-items: center; gap: .25rem; }
+.event-title { margin-block-end: .5rem; }
+:is(.event-card, .text-event) .event-title h3 { margin-block: 0; }
+.copy-link-quiet { flex: none; }
+.copy-link-quiet button {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+:is(.event-card, .text-event):is(:hover, :focus-within) .copy-link-quiet button { opacity: 1; }
+.copy-link-quiet button:hover { color: var(--text-primary); }
+.text-view .copy-link-quiet button { color: #484848; }
+.text-view .copy-link-quiet button:hover { color: #1a1a1a; }
+@media (hover: none) { .copy-link-quiet button { opacity: .55; } }
 .copy-link input { flex: 1 1 100%; width: 100%; min-height: 44px; font: inherit; }
 .event-tools { margin-block-start: .45rem; font-size: .9rem; }
 .event-tools details { min-width: 0; }
@@ -326,8 +346,8 @@ body:has(.text-view) .shortcut-help { color: #484848; }
   .reader-actions,
   .search-button,
   .shortcut-help,
-  .hero-entry,
-  .hero-text-view,
+  .copy-link-quiet,
+  .hero-tools,
   .scroll-hint,
   .event-tools,
   .scroll-progress,

@@ -86,7 +86,7 @@ test('keeps a valid search selection when the window narrows while search is ope
 
 test('scrubs all 42 events, zooms the active era, and leaves browser scrolling intact', async ({ page }) => {
   await page.goto('./');
-  const overview = page.getByRole('button', { name: 'Explore overview' });
+  const overview = page.locator('.hero').getByRole('button', { name: 'Overview' });
   await expect(overview).toBeInViewport();
   await overview.click();
   const dialog = page.getByRole('dialog', { name: 'Timeline overview' });
@@ -118,7 +118,7 @@ test('scrubs all 42 events, zooms the active era, and leaves browser scrolling i
 
 test('committing a minimap jump moves focus to the event instead of returning to the hero', async ({ page }) => {
   await page.goto('./');
-  const overview = page.getByRole('button', { name: 'Explore overview' });
+  const overview = page.locator('.hero').getByRole('button', { name: 'Overview' });
   const dialog = page.getByRole('dialog', { name: 'Timeline overview' });
   const track = dialog.getByRole('slider', { name: 'Scrub timeline events' });
   const lastEvent = eras.at(-1).events.at(-1);
@@ -136,7 +136,7 @@ test('committing a minimap jump moves focus to the event instead of returning to
   await expect(card.getByRole('button', { name: `Copy link to ${lastEvent.title}` })).toBeFocused();
   await expect(card.getByRole('heading')).toBeInViewport();
 
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.locator('.reader-hud').getByRole('button', { name: 'Overview' }).click();
   await track.focus();
   await page.keyboard.press('Home');
   await dialog.getByRole('button', { name: 'Jump to selected event' }).click();
@@ -176,8 +176,7 @@ test('loads linked events in both readers and gates contextual references', asyn
     await expect(event.getByRole('heading')).toBeInViewport();
     await expect(event).toHaveAttribute('data-linked', 'true');
     const tools = view ? event.locator('xpath=following-sibling::div[1]') : event;
-    await tools.getByText('Referenced by', { exact: true }).click();
-    await expect(tools.getByText('No approved references yet.')).toBeVisible();
+    await expect(tools.getByText('Referenced by', { exact: true })).toHaveCount(0);
     await expect(page.getByText(proposed.note, { exact: true })).toHaveCount(0);
   }
   await page.goto(`./?preview=proposed${target}`);
@@ -223,7 +222,7 @@ test('keeps the event counter, minimap and era zoom on the chosen event on tall 
   await page.setViewportSize({ width: page.viewportSize().width, height: 1400 });
   await page.goto('./#event-1');
   await expect(page.locator('.reader-hud span')).toHaveText('Event 1 / 42');
-  await page.getByRole('button', { name: 'Explore overview' }).evaluate((button) => button.click());
+  await page.locator('.hero').getByRole('button', { name: 'Overview' }).evaluate((button) => button.click());
   const dialog = page.getByRole('dialog', { name: 'Timeline overview' });
   const track = dialog.getByRole('slider');
   await track.focus();
@@ -245,7 +244,7 @@ test('selects the finale in the overview after scrolling to the bottom on a tall
   await page.keyboard.press('Control+End');
   await expect(page.getByRole('progressbar', { name: 'Reading progress' })).toHaveAttribute('aria-valuenow', '100');
   await expect(page.getByText('Event 42 / 42')).toBeInViewport();
-  await page.getByRole('button', { name: 'Overview', exact: true }).click();
+  await page.locator('.reader-hud').getByRole('button', { name: 'Overview' }).click();
   const track = page.getByRole('dialog', { name: 'Timeline overview' }).getByRole('slider');
   await expect(track).toHaveAttribute('aria-valuetext', eras.at(-1).events.at(-1).title);
 });
@@ -267,13 +266,14 @@ test('keeps typed search text when a selection drag ends on the backdrop', async
 
 test('accepts search typing immediately and survives a failed references download', async ({ page }) => {
   await page.route(/\/assets\/(SearchPanel|EventReferences).*\.js$/, (route) => route.abort());
-  await page.goto('./#event-12');
-  await expect(page.locator('#event-12').getByRole('heading')).toBeInViewport();
+  const target = `#event-${connections.find(({ status }) => status === 'proposed').targetEventId}`;
+  await page.goto(`./?preview=proposed${target}`);
+  await expect(page.locator(target).getByRole('heading')).toBeInViewport();
   await page.keyboard.press('Control+k');
   await page.keyboard.type('exodus');
   await expect(page.getByRole('combobox')).toHaveValue('exodus');
   await page.keyboard.press('Escape');
-  await page.locator('#event-12').getByText('Referenced by', { exact: true }).click();
+  await page.locator(target).getByText('Referenced by', { exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Could not load references.');
   await expect(page.locator('.event-card')).toHaveCount(42);
 });

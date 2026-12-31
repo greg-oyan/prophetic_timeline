@@ -119,7 +119,6 @@ test('uses the named era selector and its links by keyboard', async ({ page }) =
   await page.locator('.event-card').last().focus();
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
   const credit = page.getByRole('link', { name: 'Greg Oyan' });
   await expect(credit).toBeFocused();
   await expect(credit).toHaveAttribute('href', 'https://greg-oyan.github.io/');
@@ -140,10 +139,9 @@ test('scrolls with arrow keys without moving focus and keeps cards tabbable', as
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(body).toBeFocused();
 
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   await expect(textView).toBeFocused();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   await expect(page.locator('.event-card').first()).toBeFocused();
 });
 
@@ -151,8 +149,7 @@ test('opens and leaves the readable text view with the keyboard', async ({ page 
   await page.goto('./?view=unknown&source=bookmark');
   const textView = page.getByRole('button', { name: 'Text View' });
   await expect(textView).toBeInViewport();
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
   await expect(textView).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\?view=text&source=bookmark$/);
