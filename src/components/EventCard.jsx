@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import EventTools from './EventTools';
+import EventTools, { EventLink } from './EventTools';
 
 export default function EventCard({ event, delay, linked }) {
   const ref = useRef(null);
@@ -31,7 +31,7 @@ export default function EventCard({ event, delay, linked }) {
       style={{ transitionDelay: `${delay}s` }}
     >
       <span className="event-date">{event.date}</span>
-      <h3>{event.title}</h3>
+      <div className="event-title"><h3>{event.title}</h3><EventLink event={event} /></div>
       <p className="event-desc">{event.desc}</p>
       <p className="scripture-ref">{event.scripture}</p>
       {event.prophetic && (

@@ -98,7 +98,7 @@ export function ReaderTools({ children }) {
   );
 }
 
-export function CopyLink({ getLink, label = 'Copy view link' }) {
+export function CopyLink({ getLink, label = 'Copy view link', quiet = false }) {
   const [status, setStatus] = useState('');
   const [fallback, setFallback] = useState('');
   async function copy() {
@@ -114,8 +114,14 @@ export function CopyLink({ getLink, label = 'Copy view link' }) {
     }
   }
   return (
-    <span className="copy-link">
-      <button className="reader-button" type="button" onClick={copy}>{label}</button>
+    <span className={quiet ? 'copy-link copy-link-quiet' : 'copy-link'}>
+      {quiet ? (
+        <button type="button" aria-label={label} title={label} onClick={copy}>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+          </svg>
+        </button>
+      ) : <button className="reader-button" type="button" onClick={copy}>{label}</button>}
       <span className="copy-status" aria-live="polite">{status}</span>
       {fallback && <input aria-label="Permalink" value={fallback} readOnly onFocus={(event) => event.target.select()} />}
     </span>

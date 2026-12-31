@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { eras } from '../data/timeline';
 import { currentEventId, scrollToReadingId } from '../reading';
-import EventTools from './EventTools';
+import EventTools, { EventLink } from './EventTools';
 import { ReaderButtons, SearchButton } from './ReaderTools';
 
 export default function TextView({ onBack }) {
@@ -40,7 +40,7 @@ export default function TextView({ onBack }) {
             <React.Fragment key={event.id}>
               <article className="text-event" id={`event-${event.id}`} tabIndex={-1} data-linked={linkedEvent === event.id}>
                 <p className="text-event-date">{event.date}</p>
-                <h3>{event.title}</h3>
+                <div className="event-title"><h3>{event.title}</h3><EventLink event={event} view="text" /></div>
                 <p className="text-event-description">{event.desc}</p>
                 <p className="text-event-scripture">{event.scripture}</p>
                 {event.prophetic && <p className="text-event-note">{event.prophetic}</p>}
