@@ -5,12 +5,14 @@ import { dateRanges } from '../src/data/dateRanges.js';
 import { guidedPath } from '../src/data/guidedPath.js';
 import passages from '../src/data/scripture/passages.json' with { type: 'json' };
 import { traditions } from '../src/data/traditions.js';
+import { approveInBundle } from './approve.js';
 
 const first = connections[0];
 const approved = connections.filter(({ status }) => status === 'approved');
 const firstProposed = connections.find(({ status }) => status === 'proposed');
 
 test('keeps the Connections Web within keyboard reach after the timeline credit', async ({ page }) => {
+  await approveInBundle(page, first.id);
   await page.goto('./');
   await page.locator('.event-card').last().focus();
   await page.keyboard.press('Tab');
@@ -23,9 +25,8 @@ test('keeps the Connections Web within keyboard reach after the timeline credit'
   await expect(page.getByRole('heading', { name: 'Connections Web', exact: true })).toBeVisible();
 });
 
-test('opens the web from the timeline and keeps proposed connections hidden by default', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('complementary', { name: 'Study views' }).getByRole('link', { name: 'Web View' }).click();
+test('keeps proposed connections hidden by default at the web view URL', async ({ page }) => {
+  await page.goto('./?view=web');
   await expect(page).toHaveURL(/\?view=web$/);
   const cards = page.locator('.study-card');
   const arcs = page.locator('.study-arc');
@@ -167,10 +168,7 @@ for (const [view, title, empty, previewHeading] of [
   ['guided', 'Guided Path', 'No approved guided path yet', guidedPath.title],
 ]) {
   test(`${title} hides proposals by default, has explicit preview, and passes axe in both states`, async ({ page }) => {
-    await page.goto('./');
-    const link = page.getByRole('complementary', { name: 'Study views' }).getByRole('link', { name: title });
-    await link.focus();
-    await page.keyboard.press('Enter');
+    await page.goto(`./?view=${view}`);
     await expect(page).toHaveURL((url) => url.searchParams.get('view') === view && !url.searchParams.has('preview'));
 
     await expect(page.getByRole('heading', { name: empty, exact: true })).toBeVisible();

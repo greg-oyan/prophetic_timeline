@@ -159,9 +159,9 @@ test('offers visible search across views, no-match recovery and a clipboard erro
   await page.getByRole('button', { name: 'Reset search' }).click();
   await expect(search).toBeFocused();
   await expect(search).toHaveValue('');
-  await search.fill('passge view');
-  await page.getByRole('option', { name: /^Passage View/ }).click();
-  await expect(page).toHaveURL(/\?view=passage$/);
+  await search.fill('txt view');
+  await page.getByRole('option', { name: /^Text View/ }).click();
+  await expect(page).toHaveURL(/\?view=text$/);
   await page.getByRole('button', { name: 'Copy view link' }).click();
   await expect(page.getByText(/Could not copy automatically/)).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Permalink' })).toHaveValue(page.url());

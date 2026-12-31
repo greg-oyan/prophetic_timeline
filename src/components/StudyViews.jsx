@@ -1,4 +1,5 @@
 import React from 'react';
+import { hasStudyContent } from '../data/studyRooms';
 import { isProposedVisible } from '../data/studyVisibility';
 import { eras } from '../data/timeline';
 import { ReaderButtons, SearchButton } from './ReaderTools';
@@ -14,9 +15,11 @@ const studyLinks = [
 ];
 
 export function StudyLinks() {
+  const links = studyLinks.filter(([view]) => hasStudyContent(view, ''));
+  if (!links.length) return null;
   return (
     <aside className="study-nav" aria-label="Study views">
-      {studyLinks.map(([view, name]) => <a key={view} href={studyHref('', view)}>{name}</a>)}
+      {links.map(([view, name]) => <a key={view} href={studyHref('', view)}>{name}</a>)}
     </aside>
   );
 }
